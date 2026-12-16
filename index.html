@@ -43,7 +43,7 @@ button:disabled{opacity:.65;cursor:not-allowed}
  <h1>Новогоднее колесо призов</h1>
  <p class="subtitle">Поверни колесо и узнай, какой beauty-подарок приготовлен для тебя! ✨</p>
  <div class="wheel-shell"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-label="Колесо с пятью призами"></canvas></div>
- <button id="spin">КРУТИТЬ КОЛЕСО ✨</button>
+ <button id="spin">ВОЙТИ ЧЕРЕЗ ВК ✨</button>
  <div id="result" aria-live="polite">Пусть удача улыбнётся тебе!<br>Нажми на кнопку, чтобы начать розыгрыш.</div>
  <section class="odds">
   <h2>Шансы выпадения призов</h2>
@@ -68,7 +68,7 @@ const prizes=[
 const total=prizes.reduce((s,p)=>s+p.weight,0);
 const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
 const center=450,radius=420,tau=Math.PI*2;
-let rotation=0,spinning=false;
+let rotation=0,spinning=false;\nconst API_BASE="https://YOUR_PROJECT_REF.supabase.co/functions/v1/vk-auth";\nlet vkSession=localStorage.getItem("vkPrizeSession")||"";\nconst callbackParams=new URLSearchParams(location.search);\nif(callbackParams.has("vk_session")){vkSession=callbackParams.get("vk_session");localStorage.setItem("vkPrizeSession",vkSession);history.replaceState({},document.title,location.pathname);}\nif(callbackParams.has("vk_error")){document.getElementById("result").textContent="Не удалось войти через ВК. Попробуй ещё раз.";history.replaceState({},document.title,location.pathname);}\nif(vkSession)document.getElementById("spin").textContent="КРУТИТЬ КОЛЕСО ✨";
 const sectors=prizes.map(p=>tau*p.weight/total);
 function draw(){
  ctx.clearRect(0,0,900,900);
@@ -119,22 +119,31 @@ function targetRotation(index){
  return ((-centerAngle%tau)+tau)%tau;
 }
 const button=document.getElementById("spin"),result=document.getElementById("result");
-const ATTEMPT_KEY="newYearWheelAttemptUsed";
-let attemptUsed=false;
-try{attemptUsed=localStorage.getItem(ATTEMPT_KEY)==="true"}catch(e){}
 function showUsedState(){
  button.disabled=true;
  button.textContent="ПОПЫТКА ИСПОЛЬЗОВАНА";
- result.textContent="Ты уже использовал свою попытку. Спасибо за участие! ❤️";
+ result.textContent="Этот аккаунт ВК уже использовал свою попытку. Спасибо за участие! ❤️";
 }
-if(attemptUsed)showUsedState();
-button.addEventListener("click",()=>{
- if(spinning||attemptUsed)return;
- attemptUsed=true;
- try{localStorage.setItem(ATTEMPT_KEY,"true")}catch(e){}
+button.addEventListener("click",async()=>{
+ if(spinning)return;
+ if(!vkSession){location.href=API_BASE+"?action=start";return;}
  spinning=true;button.disabled=true;
- result.textContent="Колесо выбирает твой приз… ✨";
- const winner=choosePrize(),start=rotation;
+ result.textContent="Сервер честно выбирает твой приз… ✨";
+ let draw;
+ try{
+  const response=await fetch(API_BASE+"?action=spin",{method:"POST",headers:{"Authorization":"Bearer "+vkSession}});
+  draw=await response.json();
+  if(!response.ok)throw new Error(draw.error||"Ошибка розыгрыша");
+ }catch(error){
+  spinning=false;button.disabled=false;
+  result.textContent="Не удалось связаться с сервером. Попробуй позже.";
+  return;
+ }
+ if(draw.alreadyPlayed){spinning=false;showUsedState();return;}
+ const winner=Number(draw.prizeIndex),start=rotation;
+ if(!Number.isInteger(winner)||winner<0||winner>=prizes.length){
+  spinning=false;button.disabled=false;result.textContent="Сервер вернул некорректный результат.";return;
+ }
  const target=targetRotation(winner),current=((start%tau)+tau)%tau;
  const delta=((target-current+tau)%tau)+tau*(6+randomInt(3));
  const duration=5600,startTime=performance.now();
