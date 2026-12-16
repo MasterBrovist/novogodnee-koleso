@@ -68,7 +68,7 @@ const prizes=[
 const total=prizes.reduce((s,p)=>s+p.weight,0);
 const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
 const center=450,radius=420,tau=Math.PI*2;
-let rotation=0,spinning=false;\nconst API_BASE="https://YOUR_PROJECT_REF.supabase.co/functions/v1/vk-auth";\nlet vkSession=localStorage.getItem("vkPrizeSession")||"";\nconst callbackParams=new URLSearchParams(location.search);\nif(callbackParams.has("vk_session")){vkSession=callbackParams.get("vk_session");localStorage.setItem("vkPrizeSession",vkSession);history.replaceState({},document.title,location.pathname);}\nif(callbackParams.has("vk_error")){document.getElementById("result").textContent="Не удалось войти через ВК. Попробуй ещё раз.";history.replaceState({},document.title,location.pathname);}\nif(vkSession)document.getElementById("spin").textContent="КРУТИТЬ КОЛЕСО ✨";
+let rotation=0,spinning=false;\nconst API_BASE="https://YOUR_PROJECT_REF.supabase.co/functions/v1/vk-auth";\nlet vkSession="";\ntry{vkSession=localStorage.getItem("vkPrizeSession")||""}catch(e){}\nconst callbackParams=new URLSearchParams(location.search);\nif(callbackParams.has("vk_session")){vkSession=callbackParams.get("vk_session");try{localStorage.setItem("vkPrizeSession",vkSession)}catch(e){}history.replaceState({},document.title,location.pathname);}\nif(callbackParams.has("vk_error")){document.getElementById("result").textContent="Не удалось войти через ВК. Попробуй ещё раз.";history.replaceState({},document.title,location.pathname);}\nif(vkSession)document.getElementById("spin").textContent="КРУТИТЬ КОЛЕСО ✨";
 const sectors=prizes.map(p=>tau*p.weight/total);
 function draw(){
  ctx.clearRect(0,0,900,900);
