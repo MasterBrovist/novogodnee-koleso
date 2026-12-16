@@ -38,6 +38,7 @@ declare
   v_roll bigint;
   v_prize smallint;
   v_existing public.prize_draws%rowtype;
+  v_inserted integer;
 begin
   -- One atomic insert per VK ID; the unique constraint resolves simultaneous requests.
   if exists (select 1 from public.prize_draws d where d.vk_user_id = p_vk_user_id) then
@@ -66,9 +67,10 @@ begin
   insert into public.prize_draws(vk_user_id, prize_index)
   values (p_vk_user_id, v_prize)
   on conflict (vk_user_id) do nothing;
+  get diagnostics v_inserted = row_count;
 
   select * into v_existing from public.prize_draws d where d.vk_user_id = p_vk_user_id;
-  return query select (v_existing.prize_index <> v_prize), v_existing.prize_index, v_existing.drawn_at;
+  return query select (v_inserted = 0), v_existing.prize_index, v_existing.drawn_at;
 end;
 $$;
 
