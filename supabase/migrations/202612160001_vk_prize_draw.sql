@@ -36,6 +36,7 @@ set search_path = ''
 as $$
 declare
   v_roll bigint;
+  v_bytes bytea;
   v_prize smallint;
   v_existing public.prize_draws%rowtype;
   v_inserted integer;
@@ -49,10 +50,11 @@ begin
 
   -- Uniform cryptographic draw in [0, 9999] via rejection sampling.
   loop
-    v_roll := (get_byte(gen_random_bytes(4), 0)::bigint << 24)
-            + (get_byte(gen_random_bytes(4), 1)::bigint << 16)
-            + (get_byte(gen_random_bytes(4), 2)::bigint << 8)
-            + get_byte(gen_random_bytes(4), 3)::bigint;
+    v_bytes := gen_random_bytes(4);
+    v_roll := (get_byte(v_bytes, 0)::bigint << 24)
+            + (get_byte(v_bytes, 1)::bigint << 16)
+            + (get_byte(v_bytes, 2)::bigint << 8)
+            + get_byte(v_bytes, 3)::bigint;
     exit when v_roll < 4294960000;
   end loop;
   v_roll := mod(v_roll, 10000);
