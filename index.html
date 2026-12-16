@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогоднее колесо фортуны 🎄</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  font-family:Arial,sans-serif;
+  color:white;text-align:center;
+  background:radial-gradient(circle at top,#174c42,#071d25 75%);
+  overflow-x:hidden;padding:25px 15px;
+}
+h1{font-size:clamp(28px,6vw,46px);margin:15px 0 8px}
+.subtitle{color:#d8eee4;margin-bottom:25px}
+.game{max-width:550px;margin:auto}
+.wheel-wrap{position:relative;width:min(88vw,420px);margin:20px auto}
+canvas{width:100%;height:auto;display:block}
+.pointer{
+ position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+ width:0;height:0;border-left:20px solid transparent;
+ border-right:20px solid transparent;border-top:42px solid #ffd45e;
+ filter:drop-shadow(0 3px 4px #0008);z-index:2
+}
+button{
+ border:0;border-radius:14px;padding:15px 30px;
+ font-size:18px;font-weight:bold;cursor:pointer;
+ background:linear-gradient(135deg,#ffd45e,#ff9f43);
+ color:#46220b;box-shadow:0 5px 0 #a85b21;
+}
+button:disabled{opacity:.6;cursor:default}
+#result{font-size:25px;font-weight:bold;min-height:65px;margin:25px 0 10px}
+.note{font-size:13px;color:#b9d4cc;margin-top:30px}
+.snow{position:fixed;inset:0;pointer-events:none;opacity:.5}
+</style>
+</head>
+<body>
+<div class="snow">❄️　　❅　　　 ❄　　　　❅　　❄️</div>
+<h1>🎄 Новогоднее колесо 🎁</h1>
+<div class="subtitle">Испытай удачу и получи свой праздничный сюрприз!</div>
+
+<div class="game">
+ <div class="wheel-wrap">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="600" height="600"></canvas>
+ </div>
+ <button id="spin">КРУТИТЬ КОЛЕСО ✨</button>
+ <div id="result">Твоя удача уже рядом!</div>
+ <div class="note">Пусть Новый год принесёт радость и чудеса! ❤️</div>
+</div>
+
+<script>
+const prizes=[
+ "🎁 Подарок",
+ "🍫 Сладкий сюрприз",
+ "⭐ Повезёт в новом году",
+ "☕ Вкусный чай",
+ "🎅 Новогоднее желание",
+ "🍊 Мандариновое настроение",
+ "✨ Ещё одна попытка",
+ "❤️ Удача и счастье"
+];
+const colors=["#c0392b","#16865b","#d99b25","#2869a0",
+ "#9b59b6","#168b83","#d35400","#4169a1"];
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+const center=300,radius=280;
+const slice=Math.PI*2/prizes.length;
+let rotation=0,spinning=false;
+
+function draw(){
+ ctx.clearRect(0,0,600,600);
+ prizes.forEach((prize,i)=>{
+  const start=rotation+i*slice-Math.PI/2;
+  const end=start+slice;
+  ctx.beginPath();
+  ctx.moveTo(center,center);
+  ctx.arc(center,center,radius,start,end);
+  ctx.closePath();
+  ctx.fillStyle=colors[i];
+  ctx.fill();
+  ctx.strokeStyle="#ffe7a3";
+  ctx.lineWidth=5;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(center,center);
+  ctx.rotate(start+slice/2);
+  ctx.textAlign="right";
+  ctx.fillStyle="white";
+  ctx.font="bold 23px Arial";
+  ctx.shadowColor="#0008";
+  ctx.shadowBlur=4;
+  ctx.fillText(prize, radius-22, 8, 205);
+  ctx.restore();
+ });
+ ctx.beginPath();
+ ctx.arc(center,center,48,0,Math.PI*2);
+ ctx.fillStyle="#ffe08a";
+ ctx.fill();
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=6;
+ ctx.stroke();
+ ctx.fillStyle="#743b17";
+ ctx.font="bold 30px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText("🎄",center,center);
+}
+draw();
+
+document.getElementById("spin").addEventListener("click",()=>{
+ if(spinning)return;
+ spinning=true;
+ const button=document.getElementById("spin");
+ const result=document.getElementById("result");
+ button.disabled=true;
+ result.textContent="Колесо выбирает твой сюрприз... ✨";
+
+ const start=rotation;
+ const extra=Math.PI*2*(5+Math.random()*4)+Math.random()*Math.PI*2;
+ const duration=5000;
+ const startTime=performance.now();
+
+ function animate(now){
+  const progress=Math.min((now-startTime)/duration,1);
+  const eased=1-Math.pow(1-progress,4);
+  rotation=start+extra*eased;
+  draw();
+  if(progress<1){
+   requestAnimationFrame(animate);
+  }else{
+   const angle=((rotation%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+   const index=Math.floor((Math.PI*2-angle) / slice)%prizes.length;
+   result.textContent="🎉 Твой результат: "+prizes[index]+"!";
+   spinning=false;
+   button.disabled=false;
+  }
+ }
+ requestAnimationFrame(animate);
+});
+</script>
+</body>
+</html>
