@@ -1,32 +1,79 @@
 # VK ID + честный розыгрыш
 
-This repository is a static GitHub Pages frontend. The VK OAuth callback and prize draw must run in a trusted server environment; this implementation uses Supabase Edge Functions + Postgres.
+Фронтенд остаётся на GitHub Pages, а вход и выбор приза выполняются сервером Supabase.
 
-## Setup checklist
+## Что уже добавлено в репозиторий
 
-1. Create a Supabase project.
-2. Run `supabase/migrations/202612160001_vk_prize_draw.sql` in the Supabase SQL Editor.
-3. Deploy function `supabase/functions/vk-auth/index.ts` as `vk-auth`.
-4. Set Edge Function secrets (never commit these):
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `SITE_ORIGIN=https://masterbrovist.github.io`
-   - `VK_CLIENT_ID` (APP_ID from the VK ID cabinet)
-   - `VK_CLIENT_SECRET` (server secret from VK ID cabinet)
-   - `VK_REDIRECT_URI=https://YOUR_PROJECT_REF.supabase.co/functions/v1/vk-auth?action=callback`
-5. In VK ID application settings, register the exact redirect URI above for the Web platform.
-6. Set `SUPABASE_URL` and the public `SUPABASE_ANON_KEY` in the frontend configuration in `index.html`. The anon key is public; the service role key is NEVER public.
-7. Deploy GitHub Pages and test with separate VK accounts.
+- VK ID OAuth 2.1 callback с PKCE и проверкой одноразового state.
+- Случайный серверный session token (в БД хранится только его SHA-256).
+- Уникальность результата по VK user ID на уровне PostgreSQL.
+- Серверный криптографический выбор с шансами 5%, 25%, 25%, 25%, 20%.
+- Запись VK ID, результата и времени в закрытую таблицу аудита.
+- Повторные и одновременные запросы не создают второй результат.
+- Supabase Edge Function настроена как публичный OAuth endpoint; её собственная проверка сессии выполняется внутри функции.
 
-## Rules and limitations
+## Что нужно сделать владельцу проекта
 
-- One VK ID user ID receives at most one result. Database uniqueness and a server-side transaction enforce this across devices and concurrent requests.
-- Prize weights are 5%, 25%, 25%, 25%, 20%. The Edge Function calls a Postgres function that draws using cryptographic random bytes.
-- The database stores VK ID and immutable draw result/time. Keep this table private; publish an anonymized audit export if you need public verification.
-- VK account login proves control of an account, not one natural person per account. Multiple VK accounts can still bypass a one-account-per-person rule.
-- The frontend never submits a desired prize index.
-- This is not live until Supabase and VK secrets/settings are configured and deployment is completed.
+### 1. Создать Supabase
 
-## VK ID protocol note
+Создай проект в [Supabase](https://supabase.com/dashboard). Открой SQL Editor и выполни целиком файл:
 
-The Edge Function uses VK ID's authorization-code flow with PKCE, validates the returned state, exchanges the one-time code server-side, and obtains the stable VK user ID from VK ID user info. Confirm current endpoint/parameter requirements in the VK ID cabinet/docs before production.
+`supabase/migrations/202612160001_vk_prize_draw.sql`
+
+### 2. Создать приложение VK ID
+
+В [кабинете VK ID](https://id.vk.ru/) создай приложение для Web и получи App ID и секрет приложения. В настройках приложения укажи callback URL (точно, без изменений):
+
+`https://YOUR_PROJECT_REF.supabase.co/functions/v1/vk-auth?action=callback`
+
+Заменить `YOUR_PROJECT_REF` на Project Reference из Supabase → Project Settings → General.
+
+### 3. Развернуть Edge Function
+
+Установи Supabase CLI, выполни вход и привяжи проект:
+
+```bash
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase functions deploy vk-auth
+```
+
+В репозитории уже есть `supabase/config.toml`, который отключает проверку Supabase JWT на этом endpoint: функция использует собственную случайную сессию VK, поэтому это необходимо.
+
+Добавь секреты через CLI (значения вводи локально, не отправляй их в чат и не коммить):
+
+```bash
+supabase secrets set VK_CLIENT_ID="APP_ID"
+supabase secrets set VK_CLIENT_SECRET="APP_SECRET"
+supabase secrets set VK_REDIRECT_URI="https://YOUR_PROJECT_REF.supabase.co/functions/v1/vk-auth?action=callback"
+supabase secrets set SITE_ORIGIN="https://masterbrovist.github.io"
+```
+
+`SUPABASE_URL` и `SUPABASE_SERVICE_ROLE_KEY` предоставляются Edge Functions автоматически. Если в настройках проекта они переопределены, проверь их значения. Service Role Key нельзя размещать в `index.html`, GitHub или присылать в чат.
+
+### 4. Прописать URL функции в сайте
+
+В `index.html` найди строку:
+
+```js
+const API_BASE="https://YOUR_PROJECT_REF.supabase.co/functions/v1/vk-auth";
+```
+
+Замени `YOUR_PROJECT_REF` на Project Reference своего Supabase-проекта и сохрани файл в GitHub.
+
+### 5. Проверить
+
+- Открой GitHub Pages в приватном окне.
+- Нажми «Войти через ВК», разреши доступ.
+- После возврата нажми «Крутить колесо».
+- Повтори попытку с тем же аккаунтом в другом браузере: сервер должен отказать.
+- Проверь таблицу `public.prize_draws` в Supabase — там должна быть одна строка на VK ID.
+
+## Правила и ограничения
+
+- Один VK ID = одна попытка. Это не доказывает «один реальный человек = одна попытка»: у человека может быть несколько аккаунтов VK.
+- Фронтенд не передаёт желаемый приз и не выбирает его самостоятельно.
+- Таблицы розыгрыша закрыты RLS; не создавай публичные политики на них.
+- Для публичной проверки результатов публикуй только обезличенный журнал, не VK ID.
+- До настройки Supabase, приложения VK ID и deployment розыгрыш не считается активированным или защищённым.
+- Перед реальным запуском проверь актуальные требования VK ID к Web-приложениям, redirect URI и scopes в кабинете и официальном SDK: https://github.com/VKCOM/vkid-web-sdk
