@@ -22,7 +22,7 @@ canvas#wheel{position:relative;z-index:1;display:block;width:100%;height:100%;bo
 button{font:800 17px Arial,sans-serif;letter-spacing:1px;border:2px solid #fff0bc;border-radius:999px;padding:17px 34px;color:#38250e;background:linear-gradient(135deg,#fff4c9 0%,#eac56c 48%,#c68b35 100%);box-shadow:0 6px 0 #80551f,0 12px 28px #0007,inset 0 2px 3px #fff9;cursor:pointer;transition:transform .15s,filter .15s}
 button:hover{filter:brightness(1.09);transform:translateY(-2px)}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #80551f}
-button:disabled{opacity:.65;cursor:wait}
+button:disabled{opacity:.65;cursor:not-allowed}
 #result{min-height:82px;margin:28px auto 0;padding:18px 20px;max-width:540px;border:1px solid #e8ca8077;border-radius:20px;background:linear-gradient(135deg,#06150fe8,#14372bd9);box-shadow:inset 0 0 24px #f6d8890b,0 8px 25px #0003;font:16px/1.5 Arial,sans-serif;color:#fff4d8}
 #result strong{display:block;color:var(--gold);font:700 22px/1.3 Georgia,serif;margin-top:8px}
 .odds{margin:24px auto 0;max-width:540px;text-align:left;background:#061711aa;border:1px solid #d9bd7a55;border-radius:18px;padding:17px 20px;font:13px/1.75 Arial,sans-serif;color:#eee7d5}
@@ -119,8 +119,20 @@ function targetRotation(index){
  return ((-centerAngle%tau)+tau)%tau;
 }
 const button=document.getElementById("spin"),result=document.getElementById("result");
+const ATTEMPT_KEY="newYearWheelAttemptUsed";
+let attemptUsed=false;
+try{attemptUsed=localStorage.getItem(ATTEMPT_KEY)==="true"}catch(e){}
+function showUsedState(){
+ button.disabled=true;
+ button.textContent="ПОПЫТКА ИСПОЛЬЗОВАНА";
+ result.textContent="Ты уже использовал свою попытку. Спасибо за участие! ❤️";
+}
+if(attemptUsed)showUsedState();
 button.addEventListener("click",()=>{
- if(spinning)return;spinning=true;button.disabled=true;
+ if(spinning||attemptUsed)return;
+ attemptUsed=true;
+ try{localStorage.setItem(ATTEMPT_KEY,"true")}catch(e){}
+ spinning=true;button.disabled=true;
  result.textContent="Колесо выбирает твой приз… ✨";
  const winner=choosePrize(),start=rotation;
  const target=targetRotation(winner),current=((start%tau)+tau)%tau;
@@ -130,7 +142,7 @@ button.addEventListener("click",()=>{
   const t=Math.min((now-startTime)/duration,1),ease=1-Math.pow(1-t,5);
   rotation=start+delta*ease;draw();
   if(t<1){requestAnimationFrame(frame);return}
-  rotation=start+delta;draw();spinning=false;button.disabled=false;
+  rotation=start+delta;draw();spinning=false;showUsedState();
   result.innerHTML="🎉 Твой новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";
   celebrate();
  }
