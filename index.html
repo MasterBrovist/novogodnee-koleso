@@ -1,147 +1,137 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Новогоднее колесо фортуны 🎄</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b18">
+<title>Новогодний розыгрыш призов</title>
 <style>
+:root{color-scheme:dark;--gold:#f6d889;--cream:#fff5df}
 *{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;
-  font-family:Arial,sans-serif;
-  color:white;text-align:center;
-  background:radial-gradient(circle at top,#174c42,#071d25 75%);
-  overflow-x:hidden;padding:25px 15px;
-}
-h1{font-size:clamp(28px,6vw,46px);margin:15px 0 8px}
-.subtitle{color:#d8eee4;margin-bottom:25px}
-.game{max-width:550px;margin:auto}
-.wheel-wrap{position:relative;width:min(88vw,420px);margin:20px auto}
-canvas{width:100%;height:auto;display:block}
-.pointer{
- position:absolute;top:-10px;left:50%;transform:translateX(-50%);
- width:0;height:0;border-left:20px solid transparent;
- border-right:20px solid transparent;border-top:42px solid #ffd45e;
- filter:drop-shadow(0 3px 4px #0008);z-index:2
-}
-button{
- border:0;border-radius:14px;padding:15px 30px;
- font-size:18px;font-weight:bold;cursor:pointer;
- background:linear-gradient(135deg,#ffd45e,#ff9f43);
- color:#46220b;box-shadow:0 5px 0 #a85b21;
-}
-button:disabled{opacity:.6;cursor:default}
-#result{font-size:25px;font-weight:bold;min-height:65px;margin:25px 0 10px}
-.note{font-size:13px;color:#b9d4cc;margin-top:30px}
-.snow{position:fixed;inset:0;pointer-events:none;opacity:.5}
+body{margin:0;min-height:100vh;overflow-x:hidden;font-family:Georgia,"Times New Roman",serif;color:var(--cream);text-align:center;background:radial-gradient(ellipse at 50% 0%,#285344 0,#142b25 42%,#091511 100%);padding:26px 16px 42px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:38px 38px}
+main{width:min(100%,650px);margin:auto;position:relative}
+h1{font-size:clamp(30px,7vw,48px);line-height:1.08;margin:12px 0;color:var(--gold);text-shadow:0 3px 18px #f6d88944}
+.subtitle{font:15px/1.5 Arial,sans-serif;color:#e5e9d8;margin:0 auto 20px;max-width:440px}
+.ornament{color:#e8c879;letter-spacing:9px;font-size:20px}
+.wheel-shell{width:min(88vw,470px);aspect-ratio:1;margin:18px auto 22px;position:relative;filter:drop-shadow(0 15px 25px #0009)}
+canvas{display:block;width:100%;height:100%}
+.pointer{position:absolute;z-index:2;top:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:19px solid transparent;border-right:19px solid transparent;border-top:43px solid #fff0bd;filter:drop-shadow(0 3px 3px #000)}
+button{font:700 17px Arial,sans-serif;letter-spacing:.5px;border:1px solid #ffe7a4;border-radius:999px;padding:16px 30px;color:#332313;background:linear-gradient(135deg,#fff0bd,#d7a94f);box-shadow:0 5px 0 #8e642b,0 10px 24px #0006;cursor:pointer;transition:transform .15s}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #8e642b}
+button:disabled{opacity:.6;cursor:wait}
+#result{min-height:76px;margin:26px auto 0;padding:16px 18px;max-width:520px;border:1px solid #d9bd7a66;border-radius:18px;background:#07130f88;font:17px/1.45 Arial,sans-serif}
+#result strong{display:block;color:var(--gold);font:700 22px Georgia,serif;margin-top:5px}
+.odds{margin:22px auto 0;max-width:510px;text-align:left;background:#07130f77;border:1px solid #d9bd7a44;border-radius:16px;padding:15px 18px;font:13px/1.65 Arial,sans-serif;color:#e9e3d1}
+.odds h2{text-align:center;font:17px Georgia,serif;color:var(--gold);margin:0 0 8px}
+.odds ul{margin:0;padding-left:20px}
+.footer{font:12px Arial,sans-serif;color:#b9c9b8;margin-top:22px}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-20px;color:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media(max-width:420px){body{padding:18px 12px 30px}.odds{font-size:12px}button{padding:15px 24px}}
 </style>
 </head>
 <body>
-<div class="snow">❄️　　❅　　　 ❄　　　　❅　　❄️</div>
-<h1>🎄 Новогоднее колесо 🎁</h1>
-<div class="subtitle">Испытай удачу и получи свой праздничный сюрприз!</div>
-
-<div class="game">
- <div class="wheel-wrap">
-  <div class="pointer"></div>
-  <canvas id="wheel" width="600" height="600"></canvas>
- </div>
+<div class="snow" id="snow"></div><canvas id="confetti"></canvas>
+<main>
+ <div class="ornament">✦ ❄ ✦ ❄ ✦</div>
+ <h1>Новогоднее колесо призов</h1>
+ <p class="subtitle">Поверни колесо и узнай, какой beauty-подарок приготовлен для тебя! ✨</p>
+ <div class="wheel-shell"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-label="Колесо с пятью призами"></canvas></div>
  <button id="spin">КРУТИТЬ КОЛЕСО ✨</button>
- <div id="result">Твоя удача уже рядом!</div>
- <div class="note">Пусть Новый год принесёт радость и чудеса! ❤️</div>
-</div>
-
+ <div id="result" aria-live="polite">Пусть удача улыбнётся тебе!<br>Нажми на кнопку, чтобы начать розыгрыш.</div>
+ <section class="odds">
+  <h2>Шансы выпадения призов</h2>
+  <ul>
+   <li>50% скидка на ламинирование бровей — <b>5%</b></li>
+   <li>30% скидка на ламинирование ресниц — <b>25%</b></li>
+   <li>30% скидка на полный комплекс (брови + ресницы) — <b>25%</b></li>
+   <li>30% скидка на коррекцию и окрашивание бровей — <b>25%</b></li>
+   <li>30% скидка на ламинирование ресниц в корейской технике — <b>20%</b></li>
+  </ul>
+ </section>
+ <p class="footer">Счастливого Нового года! ❤️</p>
+</main>
 <script>
 const prizes=[
- "🎁 Подарок",
- "🍫 Сладкий сюрприз",
- "⭐ Повезёт в новом году",
- "☕ Вкусный чай",
- "🎅 Новогоднее желание",
- "🍊 Мандариновое настроение",
- "✨ Ещё одна попытка",
- "❤️ Удача и счастье"
+ {label:"50% скидка",desc:"на ламинирование бровей",weight:5,color:"#a83232"},
+ {label:"30% скидка",desc:"на ламинирование ресниц",weight:25,color:"#176b50"},
+ {label:"30% скидка",desc:"на полный комплекс: брови и ресницы",weight:25,color:"#b78331"},
+ {label:"30% скидка",desc:"на коррекцию и окрашивание бровей",weight:25,color:"#315c83"},
+ {label:"30% скидка",desc:"на ламинирование ресниц в корейской технике",weight:20,color:"#76508b"}
 ];
-const colors=["#c0392b","#16865b","#d99b25","#2869a0",
- "#9b59b6","#168b83","#d35400","#4169a1"];
-const canvas=document.getElementById("wheel");
-const ctx=canvas.getContext("2d");
-const center=300,radius=280;
-const slice=Math.PI*2/prizes.length;
+const total=prizes.reduce((s,p)=>s+p.weight,0);
+const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
+const center=450,radius=420,tau=Math.PI*2;
 let rotation=0,spinning=false;
-
+const sectors=prizes.map(p=>tau*p.weight/total);
 function draw(){
- ctx.clearRect(0,0,600,600);
- prizes.forEach((prize,i)=>{
-  const start=rotation+i*slice-Math.PI/2;
-  const end=start+slice;
-  ctx.beginPath();
-  ctx.moveTo(center,center);
-  ctx.arc(center,center,radius,start,end);
-  ctx.closePath();
-  ctx.fillStyle=colors[i];
-  ctx.fill();
-  ctx.strokeStyle="#ffe7a3";
-  ctx.lineWidth=5;
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(center,center);
-  ctx.rotate(start+slice/2);
-  ctx.textAlign="right";
-  ctx.fillStyle="white";
-  ctx.font="bold 23px Arial";
-  ctx.shadowColor="#0008";
-  ctx.shadowBlur=4;
-  ctx.fillText(prize, radius-22, 8, 205);
-  ctx.restore();
+ ctx.clearRect(0,0,900,900);
+ let offset=0;
+ prizes.forEach((p,i)=>{
+  const a=sectors[i],start=rotation+offset-Math.PI/2,end=start+a;
+  ctx.beginPath();ctx.moveTo(center,center);ctx.arc(center,center,radius,start,end);ctx.closePath();
+  ctx.fillStyle=p.color;ctx.fill();ctx.lineWidth=7;ctx.strokeStyle="#f8dfa0";ctx.stroke();
+  ctx.save();ctx.translate(center,center);ctx.rotate(start+a/2);
+  ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillStyle="#fff9e9";
+  ctx.shadowColor="#0009";ctx.shadowBlur=5;
+  const maxWidth=radius-105;
+  ctx.font="bold 29px Arial";
+  ctx.fillText(p.label,maxWidth, -12, maxWidth);
+  ctx.font="20px Arial";
+  const words=p.desc.length>34 ? p.desc.match(/.{1,28}(?:\s|$)/g)||[p.desc] : [p.desc];
+  words.slice(0,2).forEach((line,j)=>ctx.fillText(line.trim(),maxWidth,22+j*25,maxWidth));
+  ctx.restore();offset+=a;
  });
- ctx.beginPath();
- ctx.arc(center,center,48,0,Math.PI*2);
- ctx.fillStyle="#ffe08a";
- ctx.fill();
- ctx.strokeStyle="#fff";
- ctx.lineWidth=6;
- ctx.stroke();
- ctx.fillStyle="#743b17";
- ctx.font="bold 30px Arial";
- ctx.textAlign="center";
- ctx.textBaseline="middle";
- ctx.fillText("🎄",center,center);
+ ctx.beginPath();ctx.arc(center,center,70,0,tau);ctx.fillStyle="#f8e6b5";ctx.fill();ctx.lineWidth=9;ctx.strokeStyle="#9c702e";ctx.stroke();
+ ctx.fillStyle="#294333";ctx.font="bold 47px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("✦",center,center);
 }
-draw();
-
-document.getElementById("spin").addEventListener("click",()=>{
- if(spinning)return;
- spinning=true;
- const button=document.getElementById("spin");
- const result=document.getElementById("result");
- button.disabled=true;
- result.textContent="Колесо выбирает твой сюрприз... ✨";
-
- const start=rotation;
- const extra=Math.PI*2*(5+Math.random()*4)+Math.random()*Math.PI*2;
- const duration=5000;
- const startTime=performance.now();
-
- function animate(now){
-  const progress=Math.min((now-startTime)/duration,1);
-  const eased=1-Math.pow(1-progress,4);
-  rotation=start+extra*eased;
-  draw();
-  if(progress<1){
-   requestAnimationFrame(animate);
-  }else{
-   const angle=((rotation%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
-   const index=Math.floor((Math.PI*2-angle) / slice)%prizes.length;
-   result.textContent="🎉 Твой результат: "+prizes[index]+"!";
-   spinning=false;
-   button.disabled=false;
-  }
+function randomInt(max){
+ const data=new Uint32Array(1);crypto.getRandomValues(data);
+ const limit=Math.floor(0x100000000/max)*max;
+ let n=data[0];while(n>=limit){crypto.getRandomValues(data);n=data[0]}
+ return n%max;
+}
+function choosePrize(){
+ const roll=randomInt(10000);let sum=0;
+ for(let i=0;i<prizes.length;i++){sum+=prizes[i].weight*100;if(roll<sum)return i}
+ return prizes.length-1;
+}
+function targetRotation(index){
+ let before=0;for(let i=0;i<index;i++)before+=sectors[i];
+ const centerAngle=before+sectors[index]/2;
+ return ((-centerAngle%tau)+tau)%tau;
+}
+const button=document.getElementById("spin"),result=document.getElementById("result");
+button.addEventListener("click",()=>{
+ if(spinning)return;spinning=true;button.disabled=true;
+ result.textContent="Колесо выбирает твой приз… ✨";
+ const winner=choosePrize(),start=rotation;
+ const target=targetRotation(winner),current=((start%tau)+tau)%tau;
+ const delta=((target-current+tau)%tau)+tau*(6+randomInt(3));
+ const duration=5600,startTime=performance.now();
+ function frame(now){
+  const t=Math.min((now-startTime)/duration,1),ease=1-Math.pow(1-t,5);
+  rotation=start+delta*ease;draw();
+  if(t<1){requestAnimationFrame(frame);return}
+  rotation=start+delta;draw();spinning=false;button.disabled=false;
+  result.innerHTML="🎉 Твой новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";
+  celebrate();
  }
- requestAnimationFrame(animate);
+ requestAnimationFrame(frame);
 });
+function celebrate(){
+ const c=document.getElementById("confetti"),g=c.getContext("2d");
+ c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;
+ const bits=Array.from({length:150},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.4,v:2+Math.random()*5,s:4+Math.random()*7,a:Math.random()*6.28}));
+ let frames=0;
+ function tick(){g.clearRect(0,0,c.width,c.height);bits.forEach(b=>{b.y+=b.v*devicePixelRatio;b.x+=Math.sin(b.y/35)*2;g.save();g.translate(b.x,b.y);g.rotate(b.a+frames*.02);g.fillStyle=["#f6d889","#e85b50","#64bd8b","#fff2c7"][Math.floor(b.x/17+b.y/13)%4];g.fillRect(0,0,b.s*devicePixelRatio,b.s*1.8*devicePixelRatio);g.restore()});frames++;if(frames<150)requestAnimationFrame(tick);else g.clearRect(0,0,c.width,c.height)}
+ tick();
+}
+const snow=document.getElementById("snow");
+for(let i=0;i<34;i++){const f=document.createElement("span");f.className="flake";f.textContent=["❄","❅","✧"][i%3];f.style.left=Math.random()*100+"%";f.style.fontSize=10+Math.random()*16+"px";f.style.animationDuration=7+Math.random()*12+"s";f.style.animationDelay=-Math.random()*18+"s";snow.appendChild(f)}
+draw();
 </script>
-</body>
-</html>
+</body></html>
