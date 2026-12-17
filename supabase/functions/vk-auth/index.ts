@@ -39,17 +39,18 @@ async function verifyLaunchParams(raw: string): Promise<string | null> {
   const now = Math.floor(Date.now() / 1000);
   if (timestamp > now + 60 || now - timestamp > 15 * 60) return null;
 
-  const signedParams = all
+  const signedEntries = all
     .filter(([key]) => key.startsWith("vk_"))
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
-    .join("&");
-  if (!signedParams) return null;
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  if (!signedEntries.length) return null;
+  const signedParams = new URLSearchParams();
+  for (const [key, value] of signedEntries) signedParams.append(key, value);
+  const signedString = signedParams.toString();
 
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
   );
-  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signedParams)));
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signedString)));
   const expected = b64url(digest);
   return safeEqual(expected, sign) ? userId : null;
 }
