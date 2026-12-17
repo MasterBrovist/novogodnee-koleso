@@ -66,6 +66,22 @@ h1{font-size:clamp(42px,8vw,82px);margin:8px 0 12px;color:#fff0a8;text-shadow:0 
  .wheel-stage .wheel-shell{width:82vw}
 }
 
+
+/* Elegant crystal snowflakes replace the illustrated Snow Maidens */
+.maiden,.maiden-art{display:none!important}
+.snowflake-decor{position:absolute;z-index:2;top:17%;width:clamp(110px,18vw,205px);height:clamp(110px,18vw,205px);display:grid;place-items:center;
+ color:#f4fcff;font-family:Georgia,serif;font-size:clamp(110px,18vw,205px);line-height:1;
+ text-shadow:0 0 5px #fff,0 0 14px #bdeaff,0 0 30px #66caff,0 0 55px #168cff;
+ opacity:.92;pointer-events:none;animation:crystalGlow 4s ease-in-out infinite}
+.snowflake-left{left:1%;transform:rotate(-12deg)}
+.snowflake-right{right:1%;transform:rotate(12deg);animation-delay:-2s}
+.snowflake-decor:before,.snowflake-decor:after{content:"✧  ·  ✦";position:absolute;color:#fff4c9;font-size:clamp(20px,3vw,34px);letter-spacing:14px;white-space:nowrap;text-shadow:0 0 12px #fff,0 0 22px #8bdcff}
+.snowflake-decor:before{top:0;left:-18%}
+.snowflake-decor:after{bottom:2%;right:-18%;transform:rotate(180deg)}
+@keyframes crystalGlow{0%,100%{filter:drop-shadow(0 0 8px #8bdcff);opacity:.78}50%{filter:drop-shadow(0 0 22px #e8fbff);opacity:1}}
+@media(max-width:700px){.snowflake-decor{top:2%;width:clamp(52px,15vw,100px);height:clamp(52px,15vw,100px);font-size:clamp(52px,15vw,100px)}.snowflake-left{left:0}.snowflake-right{right:0}.wheel-stage{padding-top:12px;min-height:0}}
+@media(prefers-reduced-motion:reduce){.snowflake-decor{animation:none}}
+
 </style>
 </head>
 <body>
@@ -74,71 +90,8 @@ h1{font-size:clamp(42px,8vw,82px);margin:8px 0 12px;color:#fff0a8;text-shadow:0 
  <div class="ornament">✦ ❄ ✦ ❄ ✦</div>
  <h1>Новогоднее колесо</h1>
  <p class="subtitle">Поверни колесо и узнай, какой beauty-подарок приготовлен для тебя! ✨</p>
- <div class="wheel-stage"><div class="maiden maiden-left"><svg class="maiden-art" viewBox="0 0 180 300" role="img" aria-label="Снегурочка в голубом кокошнике">
-<defs>
- <linearGradient id="coatL" x2="1" y2="1"><stop stop-color="#d8fbff"/><stop offset=".35" stop-color="#55b9ed"/><stop offset=".72" stop-color="#1765b4"/><stop offset="1" stop-color="#082e70"/></linearGradient>
- <linearGradient id="furL" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e7fbff"/><stop offset="1" stop-color="#a9d8ec"/></linearGradient>
- <linearGradient id="hairL" x2="1" y2="1"><stop stop-color="#24151b"/><stop offset=".5" stop-color="#75402d"/><stop offset="1" stop-color="#180e18"/></linearGradient>
- <linearGradient id="skinL" x2="0" y2="1"><stop stop-color="#ffe2cb"/><stop offset="1" stop-color="#d98f79"/></linearGradient>
-</defs>
-<!-- длинные тёмные локоны -->
-<path d="M47 75Q12 76 18 143L8 230Q24 257 44 222L55 128M131 73Q168 83 158 151L174 226Q153 257 137 218L125 124" fill="url(#hairL)" stroke="#d7a16d" stroke-width="3"/>
-<path d="M40 104Q18 153 34 211M141 105Q160 158 145 211" fill="none" stroke="#a66b4b" stroke-width="5" stroke-linecap="round"/>
-<!-- плечи и шубка -->
-<path d="M52 157Q30 164 20 201L7 286Q90 309 173 286L160 201Q150 164 128 157L111 145H69Z" fill="url(#coatL)" stroke="#e9fbff" stroke-width="4"/>
-<path d="M52 164Q90 193 128 164L145 190Q90 225 35 190Z" fill="url(#furL)" stroke="#fff" stroke-width="3"/>
-<path d="M90 180L78 205L90 222L102 205Z" fill="#f5d477" stroke="#fff1b5" stroke-width="2"/>
-<path d="M90 225V285M34 260Q90 278 146 260" stroke="#f7d88a" stroke-width="4" fill="none"/>
-<path d="M18 275Q90 296 162 275" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/>
-<!-- руки и меховые манжеты -->
-<path d="M37 178Q18 204 29 240L46 251M143 178Q162 204 151 240L134 251" fill="none" stroke="url(#coatL)" stroke-width="20" stroke-linecap="round"/>
-<path d="M25 236Q35 247 49 243M155 236Q145 247 131 243" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
-<!-- лицо -->
-<path d="M57 74Q90 49 123 74L119 135Q110 158 90 161Q70 158 61 135Z" fill="url(#skinL)" stroke="#fff" stroke-width="3"/>
-<path d="M61 111Q70 105 80 111M100 111Q110 105 119 111" stroke="#5b332b" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M66 116Q72 121 79 116M101 116Q108 121 114 116" stroke="#35202a" stroke-width="2.5" fill="none"/>
-<circle cx="73" cy="116" r="2.7" fill="#29202a"/><circle cx="108" cy="116" r="2.7" fill="#29202a"/>
-<path d="M88 119L84 133Q90 137 95 132" fill="none" stroke="#c77d70" stroke-width="2"/>
-<path d="M80 143Q90 151 101 142" fill="none" stroke="#a94352" stroke-width="3" stroke-linecap="round"/>
-<ellipse cx="67" cy="133" rx="8" ry="4" fill="#f29b91" opacity=".55"/><ellipse cx="113" cy="133" rx="8" ry="4" fill="#f29b91" opacity=".55"/>
-<!-- кокошник -->
-<path d="M48 91Q36 45 58 26Q74 5 90 18Q106 5 122 26Q144 45 132 91Q111 71 90 75Q68 71 48 91Z" fill="url(#coatL)" stroke="#fff" stroke-width="7"/>
-<path d="M50 83Q90 62 130 83" fill="none" stroke="#f8d77e" stroke-width="5"/>
-<path d="M59 48L69 56L64 68M121 48L111 56L116 68" fill="none" stroke="#fff4c2" stroke-width="3"/>
-<path d="M90 23L96 39L113 40L100 51L104 67L90 58L76 67L80 51L67 40L84 39Z" fill="#ffe18b" stroke="#fff" stroke-width="2"/>
-<circle cx="52" cy="82" r="5" fill="#fff"/><circle cx="128" cy="82" r="5" fill="#fff"/>
-<path d="M46 91Q90 76 134 91" stroke="url(#furL)" stroke-width="10" fill="none" stroke-linecap="round"/>
-</svg></div>
-<div class="maiden maiden-right"><svg class="maiden-art" viewBox="0 0 180 300" role="img" aria-label="Снегурочка в голубом кокошнике">
-<defs>
- <linearGradient id="coatR" x2="1" y2="1"><stop stop-color="#e1fbff"/><stop offset=".4" stop-color="#64c8f2"/><stop offset=".75" stop-color="#2473c1"/><stop offset="1" stop-color="#10356e"/></linearGradient>
- <linearGradient id="furR" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9e4f3"/></linearGradient>
- <linearGradient id="hairR" x2="1" y2="1"><stop stop-color="#f8d78a"/><stop offset=".5" stop-color="#bd7839"/><stop offset="1" stop-color="#75401f"/></linearGradient>
- <linearGradient id="skinR" x2="0" y2="1"><stop stop-color="#ffe8d6"/><stop offset="1" stop-color="#e5a18b"/></linearGradient>
-</defs>
-<path d="M47 75Q12 76 18 143L8 230Q24 257 44 222L55 128M131 73Q168 83 158 151L174 226Q153 257 137 218L125 124" fill="url(#hairR)" stroke="#ffe0a2" stroke-width="3"/>
-<path d="M40 104Q18 153 34 211M141 105Q160 158 145 211" fill="none" stroke="#fff0bd" stroke-width="5" stroke-linecap="round"/>
-<path d="M52 157Q30 164 20 201L7 286Q90 309 173 286L160 201Q150 164 128 157L111 145H69Z" fill="url(#coatR)" stroke="#e9fbff" stroke-width="4"/>
-<path d="M52 164Q90 193 128 164L145 190Q90 225 35 190Z" fill="url(#furR)" stroke="#fff" stroke-width="3"/>
-<path d="M90 180L78 205L90 222L102 205Z" fill="#f5d477" stroke="#fff1b5" stroke-width="2"/>
-<path d="M90 225V285M34 260Q90 278 146 260" stroke="#f7d88a" stroke-width="4" fill="none"/>
-<path d="M18 275Q90 296 162 275" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/>
-<path d="M37 178Q18 204 29 240L46 251M143 178Q162 204 151 240L134 251" fill="none" stroke="url(#coatR)" stroke-width="20" stroke-linecap="round"/>
-<path d="M25 236Q35 247 49 243M155 236Q145 247 131 243" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
-<path d="M57 74Q90 49 123 74L119 135Q110 158 90 161Q70 158 61 135Z" fill="url(#skinR)" stroke="#fff" stroke-width="3"/>
-<path d="M61 111Q70 105 80 111M100 111Q110 105 119 111" stroke="#80503b" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M66 116Q72 121 79 116M101 116Q108 121 114 116" stroke="#35202a" stroke-width="2.5" fill="none"/>
-<circle cx="73" cy="116" r="2.7" fill="#29202a"/><circle cx="108" cy="116" r="2.7" fill="#29202a"/>
-<path d="M88 119L84 133Q90 137 95 132" fill="none" stroke="#c77d70" stroke-width="2"/>
-<path d="M80 143Q90 151 101 142" fill="none" stroke="#a94352" stroke-width="3" stroke-linecap="round"/>
-<ellipse cx="67" cy="133" rx="8" ry="4" fill="#f29b91" opacity=".55"/><ellipse cx="113" cy="133" rx="8" ry="4" fill="#f29b91" opacity=".55"/>
-<path d="M48 91Q36 45 58 26Q74 5 90 18Q106 5 122 26Q144 45 132 91Q111 71 90 75Q68 71 48 91Z" fill="url(#coatR)" stroke="#fff" stroke-width="7"/>
-<path d="M50 83Q90 62 130 83" fill="none" stroke="#f8d77e" stroke-width="5"/>
-<path d="M59 48L69 56L64 68M121 48L111 56L116 68" fill="none" stroke="#fff4c2" stroke-width="3"/>
-<path d="M90 23L96 39L113 40L100 51L104 67L90 58L76 67L80 51L67 40L84 39Z" fill="#ffe18b" stroke="#fff" stroke-width="2"/>
-<circle cx="52" cy="82" r="5" fill="#fff"/><circle cx="128" cy="82" r="5" fill="#fff"/>
-<path d="M46 91Q90 76 134 91" stroke="url(#furR)" stroke-width="10" fill="none" stroke-linecap="round"/>
-</svg></div><div class="wheel-shell"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-label="Колесо с пятью призами"></canvas></div></div>
+ <div class="wheel-stage"><div class="snowflake-decor snowflake-left" aria-hidden="true">❄</div>
+<div class="snowflake-decor snowflake-right" aria-hidden="true">❄</div><div class="wheel-shell"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-label="Колесо с пятью призами"></canvas></div></div>
  <button id="spin">ВОЙТИ ЧЕРЕЗ ВК ✨</button>
  <div id="result" aria-live="polite">Пусть удача улыбнётся тебе!<br>Нажми на кнопку, чтобы начать розыгрыш.</div>
  <p class="footer">Счастливого Нового года! ❤️</p>
