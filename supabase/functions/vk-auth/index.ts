@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const APP_ID = "54973414";
 const cors = {
   "Access-Control-Allow-Origin": Deno.env.get("SITE_ORIGIN") ?? "https://masterbrovist.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -13,97 +14,89 @@ const random = (n: number) => { const b = new Uint8Array(n); crypto.getRandomVal
 const sha = async (s: string) => hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))));
 const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const site = () => Deno.env.get("SITE_ORIGIN") ?? "https://masterbrovist.github.io";
-const redirectUri = () => Deno.env.get("VK_REDIRECT_URI")!;
+
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function verifyLaunchParams(raw: string): Promise<string | null> {
+  const secret = Deno.env.get("VK_MINI_APP_SECRET");
+  if (!secret || !raw || raw.length > 8000) return null;
+
+  const params = new URLSearchParams(raw);
+  const all = [...params.entries()];
+  if (all.length === 0 || new Set(all.map(([k]) => k)).size !== all.length) return null;
+
+  const sign = params.get("sign") ?? "";
+  const appId = params.get("vk_app_id") ?? "";
+  const userId = params.get("vk_user_id") ?? "";
+  const timestamp = Number(params.get("vk_ts"));
+
+  if (appId !== APP_ID || !/^\d+$/.test(userId) || !sign || !Number.isInteger(timestamp)) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (timestamp > now + 60 || now - timestamp > 15 * 60) return null;
+
+  const signedParams = all
+    .filter(([key]) => key.startsWith("vk_"))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join("&");
+  if (!signedParams) return null;
+
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signedParams)));
+  const expected = b64url(digest);
+  return safeEqual(expected, sign) ? userId : null;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const url = new URL(req.url);
-  const action = url.searchParams.get("action") ?? (req.method === "POST" ? "spin" : "start");
+  const action = url.searchParams.get("action") ?? "init";
   const supabase = db();
 
   try {
-    if (action === "start") {
-      const state = b64url(random(32));
-      const verifier = b64url(random(48));
-      const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
-      const { error } = await supabase.from("vk_oauth_states").insert({
-        state_hash: await sha(state), code_verifier: verifier,
-        expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
-      });
-      if (error) throw error;
-      const params = new URLSearchParams({
-        client_id: Deno.env.get("VK_CLIENT_ID")!,
-        redirect_uri: redirectUri(), response_type: "code",
-        code_challenge: challenge, code_challenge_method: "s256", state,
-        scope: "vkid.personal_info",
-      });
-      return Response.redirect("https://id.vk.ru/authorize?" + params.toString(), 302);
-    }
-
-    if (action === "callback") {
-      const code = url.searchParams.get("code");
-      const state = url.searchParams.get("state");
-      const deviceId = url.searchParams.get("device_id");
-      if (!code || !state || !deviceId) return Response.redirect(site() + "/?vk_error=missing_callback_data", 302);
-
-      const stateHash = await sha(state);
-      const { data: pending, error: stateError } = await supabase.from("vk_oauth_states")
-        .select("code_verifier").eq("state_hash", stateHash).gt("expires_at", new Date().toISOString()).maybeSingle();
-      if (stateError || !pending) return Response.redirect(site() + "/?vk_error=invalid_state", 302);
-      await supabase.from("vk_oauth_states").delete().eq("state_hash", stateHash);
-
-      const tokenParams = new URLSearchParams({
-        grant_type: "authorization_code",
-        client_id: Deno.env.get("VK_CLIENT_ID")!,
-        client_secret: Deno.env.get("VK_CLIENT_SECRET")!,
-        redirect_uri: redirectUri(), code_verifier: pending.code_verifier,
-        state, device_id: deviceId,
-      });
-      const tokenResponse = await fetch("https://id.vk.ru/oauth2/auth?" + tokenParams.toString(), {
-        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ code }),
-      });
-      const tokens = await tokenResponse.json();
-      if (!tokenResponse.ok || tokens.error || tokens.state !== state || !tokens.access_token) {
-        return Response.redirect(site() + "/?vk_error=token_exchange_failed", 302);
-      }
-
-      const infoResponse = await fetch("https://id.vk.ru/oauth2/user_info?client_id=" + encodeURIComponent(Deno.env.get("VK_CLIENT_ID")!), {
-        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ access_token: tokens.access_token }),
-      });
-      const info = await infoResponse.json();
-      const vkId = String(info.user?.user_id ?? info.user?.id ?? tokens.user_id ?? "");
-      if (!infoResponse.ok || !/^\d+$/.test(vkId)) return Response.redirect(site() + "/?vk_error=profile_lookup_failed", 302);
+    if (action === "init") {
+      if (req.method !== "POST") return json({ error: "POST required" }, 405);
+      const body = await req.json().catch(() => ({}));
+      const vkId = await verifyLaunchParams(String(body.launchParams ?? ""));
+      if (!vkId) return json({ error: "Откройте приложение через VK. Не удалось подтвердить запуск." }, 401);
 
       const sessionToken = b64url(random(32));
-      const { error: sessionError } = await supabase.from("vk_sessions").insert({
-        token_hash: await sha(sessionToken), vk_user_id: vkId,
-        expires_at: new Date(Date.now() + 30 * 24 * 60 * 60_000).toISOString(),
+      const { error } = await supabase.from("vk_sessions").insert({
+        token_hash: await sha(sessionToken),
+        vk_user_id: vkId,
+        expires_at: new Date(Date.now() + 24 * 60 * 60_000).toISOString(),
       });
-      if (sessionError) throw sessionError;
-      return Response.redirect(site() + "/?vk_session=" + encodeURIComponent(sessionToken), 302);
+      if (error) throw error;
+      return json({ ok: true, session: sessionToken });
     }
 
     if (action === "spin") {
       if (req.method !== "POST") return json({ error: "POST required" }, 405);
       const auth = req.headers.get("Authorization") ?? "";
       const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-      if (!token) return json({ error: "VK login required" }, 401);
+      if (!token) return json({ error: "Сначала откройте приложение через VK." }, 401);
       const tokenHash = await sha(token);
       const { data: session, error: sessionError } = await supabase.from("vk_sessions")
-        .select("vk_user_id").eq("token_hash", tokenHash).gt("expires_at", new Date().toISOString()).maybeSingle();
-      if (sessionError || !session) return json({ error: "Session expired; sign in again" }, 401);
+        .select("vk_user_id").eq("token_hash", tokenHash)
+        .gt("expires_at", new Date().toISOString()).maybeSingle();
+      if (sessionError || !session) return json({ error: "Сессия истекла. Перезапустите приложение VK." }, 401);
 
       const { data, error } = await supabase.rpc("draw_prize_once", { p_vk_user_id: session.vk_user_id });
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
       return json({ alreadyPlayed: !!result.already_played, prizeIndex: result.prize_index, drawnAt: result.drawn_at });
     }
+
     return json({ error: "Unknown action" }, 404);
   } catch (e) {
     console.error(e);
-    return json({ error: "Server error" }, 500);
+    return json({ error: "Ошибка сервера. Попробуйте позже." }, 500);
   }
 });
