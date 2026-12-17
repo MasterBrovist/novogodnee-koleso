@@ -43,9 +43,10 @@ async function verifyLaunchParams(raw: string): Promise<string | null> {
     .filter(([key]) => key.startsWith("vk_"))
     .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   if (!signedEntries.length) return null;
-  const signedParams = new URLSearchParams();
-  for (const [key, value] of signedEntries) signedParams.append(key, value);
-  const signedString = signedParams.toString();
+  // Match VK's TypeScript example: sorted vk_* keys and encodeURIComponent values.
+  const signedString = signedEntries
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join("&");
 
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
