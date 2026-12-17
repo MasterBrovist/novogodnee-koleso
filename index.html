@@ -112,14 +112,8 @@ const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
 const center=450,radius=420,tau=Math.PI*2;
 let rotation=0,spinning=false;
 const API_BASE="https://vaimunxoumxbvdnisffq.supabase.co/functions/v1/vk-auth";
-const BACKEND_CONFIGURED=!API_BASE.includes("YOUR_PROJECT_REF");
 let vkSession="";
-try{vkSession=localStorage.getItem("vkPrizeSession")||""}catch(e){}
-const callbackParams=new URLSearchParams(location.search);
-if(callbackParams.has("vk_session")){vkSession=callbackParams.get("vk_session");try{localStorage.setItem("vkPrizeSession",vkSession)}catch(e){}history.replaceState({},document.title,location.pathname);}
-if(callbackParams.has("vk_error")){document.getElementById("result").textContent="Не удалось войти через ВК. Попробуй ещё раз.";history.replaceState({},document.title,location.pathname);}
-if(vkSession)document.getElementById("spin").textContent="КРУТИТЬ КОЛЕСО ✨";
-else document.getElementById("spin").textContent="КРУТИТЬ В ДЕМО-РЕЖИМЕ ✨";
+const launchParams=location.search.slice(1);
 const sectors=prizes.map(()=>tau/prizes.length);
 function drawSnowflake(x,y,size,alpha=1){
  ctx.save();ctx.translate(x,y);ctx.strokeStyle="rgba(255,255,255,"+alpha+")";ctx.lineWidth=Math.max(2,size*.09);ctx.lineCap="round";
@@ -194,28 +188,52 @@ function showUsedState(){
  button.textContent="ПОПЫТКА ИСПОЛЬЗОВАНА";
  result.textContent="Этот аккаунт ВК уже использовал свою попытку. Спасибо за участие! ❤️";
 }
-button.addEventListener("click",async()=>{
- if(spinning)return;
- const demoMode=!vkSession;
- spinning=true;button.disabled=true;
- result.textContent=demoMode?"ДЕМО-РЕЖИМ: приз выбирается только для проверки вращения. ✨":"Сервер выбирает твой приз… ✨";
- let winner;
- if(demoMode){
-  winner=choosePrize();
- }else{
-  let draw;
-  try{
-   const response=await fetch(API_BASE+"?action=spin",{method:"POST",headers:{"Authorization":"Bearer "+vkSession}});
-   draw=await response.json();
-   if(!response.ok)throw new Error(draw.error||"Ошибка розыгрыша");
-  }catch(error){
-   spinning=false;button.disabled=false;
-   result.textContent="Не удалось связаться с сервером. Попробуй позже.";
-   return;
-  }
-  if(draw.alreadyPlayed){spinning=false;showUsedState();return;}
-  winner=Number(draw.prizeIndex);
+button.disabled=true;
+button.textContent="ПОДКЛЮЧАЕМ VK…";
+async function initVkSession(){
+ const params=new URLSearchParams(launchParams);
+ if(!params.has("sign")||!params.has("vk_app_id")||!params.has("vk_user_id")){
+  button.textContent="ОТКРОЙТЕ В VK";
+  result.textContent="Откройте колесо через мини-приложение ВКонтакте, чтобы участвовать.";
+  return;
  }
+ try{
+  const response=await fetch(API_BASE+"?action=init",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({launchParams})
+  });
+  const data=await response.json();
+  if(!response.ok||!data.session)throw new Error(data.error||"Не удалось подтвердить запуск VK");
+  vkSession=data.session;
+  button.disabled=false;
+  button.textContent="КРУТИТЬ КОЛЕСО ✨";
+  result.textContent="Ты в новогоднем колесе! У тебя одна попытка. ✨";
+ }catch(error){
+  button.disabled=true;
+  button.textContent="НЕ УДАЛОСЬ ПОДКЛЮЧИТЬ VK";
+  result.textContent="Не удалось подтвердить запуск VK. Закрой и заново открой мини-приложение.";
+ }
+}
+initVkSession();
+
+button.addEventListener("click",async()=>{
+ if(spinning||!vkSession)return;
+ spinning=true;button.disabled=true;
+ result.textContent="Сервер выбирает твой приз… ✨";
+ let draw;
+ try{
+  const response=await fetch(API_BASE+"?action=spin",{
+   method:"POST",headers:{"Authorization":"Bearer "+vkSession}
+  });
+  draw=await response.json();
+  if(!response.ok)throw new Error(draw.error||"Ошибка розыгрыша");
+ }catch(error){
+  spinning=false;button.disabled=false;
+  result.textContent="Не удалось связаться с сервером. Перезапусти мини-приложение и попробуй снова.";
+  return;
+ }
+ if(draw.alreadyPlayed){spinning=false;showUsedState();return;}
+ const winner=Number(draw.prizeIndex);
  const start=rotation;
  if(!Number.isInteger(winner)||winner<0||winner>=prizes.length){
   spinning=false;button.disabled=false;result.textContent="Не удалось определить сектор.";return;
@@ -228,8 +246,8 @@ button.addEventListener("click",async()=>{
   rotation=start+delta*ease;draw();
   if(t<1){requestAnimationFrame(frame);return}
   rotation=start+delta;draw();spinning=false;
-  if(demoMode){button.disabled=false;button.textContent="КРУТИТЬ ЕЩЁ (ДЕМО) ✨";result.innerHTML="🎁 ДЕМО-РЕЗУЛЬТАТ — это не настоящий выигрыш:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";}
-  else{showUsedState();result.innerHTML="🎉 Твой новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";}
+  showUsedState();
+  result.innerHTML="🎉 Твой новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";
   celebrate();
  }
  requestAnimationFrame(frame);
