@@ -8,22 +8,22 @@
 <style>
 :root{color-scheme:dark;--gold:#f8df9b;--cream:#fff8e9}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;overflow-x:hidden;font-family:Georgia,"Times New Roman",serif;color:var(--cream);text-align:center;background:radial-gradient(ellipse at 50% 8%,#27624b 0,#123b30 38%,#071b17 78%,#04110e 100%);padding:30px 16px 48px}
+body{margin:0;min-height:100vh;overflow-x:hidden;font-family:Georgia,"Times New Roman",serif;color:#fff8e9;text-align:center;background:radial-gradient(ellipse at 50% 0%,#1553a4 0,#08275d 48%,#031333 100%);padding:30px 16px 48px}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#f6d889 1px,transparent 1.6px);background-size:43px 43px,71px 71px;background-position:0 0,22px 31px}
-main{width:min(100%,690px);margin:auto;position:relative;padding:26px 22px 24px;border:1px solid #e8ca8055;border-radius:30px;background:linear-gradient(145deg,#123b30d9,#061a16ed);box-shadow:0 24px 70px #0008,inset 0 0 45px #d4ae4b0d}
-h1{font-size:clamp(30px,7vw,50px);line-height:1.08;margin:13px 0;color:var(--gold);text-shadow:0 3px 0 #714b1e,0 0 24px #f6d88955}
+main{width:min(100%,690px);margin:auto;position:relative;padding:26px 22px 24px;border:3px solid #f8d77b;border-radius:30px;background:linear-gradient(145deg,#073b83ee,#061c4bed);box-shadow:0 24px 70px #0008,inset 0 0 45px #d4ae4b0d}
+h1{font-size:clamp(30px,7vw,50px);line-height:1.08;margin:13px 0;color:#ffe49a;text-shadow:0 3px 0 #a32617,0 0 24px #ffe078aa}
 .subtitle{font:15px/1.6 Arial,sans-serif;color:#e8ead9;margin:0 auto 20px;max-width:460px}
 .ornament{color:#f5d47e;letter-spacing:10px;font-size:22px;text-shadow:0 0 14px #f6d88988}
 .wheel-shell{width:min(88vw,490px);aspect-ratio:1;margin:24px auto 26px;position:relative;filter:drop-shadow(0 20px 24px #0009)}
-.wheel-shell:before{content:"";position:absolute;inset:-13px;border-radius:50%;background:conic-gradient(from 0deg,#fff0b7,#9b6829,#fff0b7,#a77530,#fff0b7);box-shadow:0 0 0 5px #482d16,0 0 0 8px #f6d88966,0 10px 24px #0009}
+.wheel-shell:before{content:"";position:absolute;inset:-13px;border-radius:50%;background:conic-gradient(from 0deg,#fff4b5,#c17a22,#fff0a0,#a34a16,#fff4b5);box-shadow:0 0 0 5px #7d260e,0 0 0 8px #f6d889aa,0 10px 24px #0009}
 .wheel-shell:after{content:"";position:absolute;inset:-5px;border:2px dotted #fff1c8;border-radius:50%;pointer-events:none}
 canvas#wheel{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%}
-.pointer{position:absolute;z-index:3;top:-21px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:23px solid transparent;border-right:23px solid transparent;border-top:54px solid #fff0bd;filter:drop-shadow(0 4px 3px #000)}
-button{font:800 17px Arial,sans-serif;letter-spacing:1px;border:2px solid #fff0bc;border-radius:999px;padding:17px 34px;color:#38250e;background:linear-gradient(135deg,#fff4c9 0%,#eac56c 48%,#c68b35 100%);box-shadow:0 6px 0 #80551f,0 12px 28px #0007,inset 0 2px 3px #fff9;cursor:pointer;transition:transform .15s,filter .15s}
+.pointer{position:absolute;z-index:3;top:-21px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:23px solid transparent;border-right:23px solid transparent;border-top:54px solid #e9361d;filter:drop-shadow(0 4px 3px #000)}
+button{font:800 17px Arial,sans-serif;letter-spacing:1px;border:2px solid #fff0bc;border-radius:999px;padding:17px 34px;color:#fff4bd;background:linear-gradient(180deg,#ff6740 0%,#e52a12 48%,#a90e08 100%);border-color:#ffe9a4;text-shadow:0 2px 3px #8b1607;box-shadow:0 6px 0 #7b170c,0 12px 28px #0007,inset 0 2px 3px #fff9;cursor:pointer;transition:transform .15s,filter .15s}
 button:hover{filter:brightness(1.09);transform:translateY(-2px)}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #80551f}
 button:disabled{opacity:.65;cursor:not-allowed}
-#result{min-height:82px;margin:28px auto 0;padding:18px 20px;max-width:540px;border:1px solid #e8ca8077;border-radius:20px;background:linear-gradient(135deg,#06150fe8,#14372bd9);box-shadow:inset 0 0 24px #f6d8890b,0 8px 25px #0003;font:16px/1.5 Arial,sans-serif;color:#fff4d8}
+#result{min-height:82px;margin:28px auto 0;padding:18px 20px;max-width:540px;border:1px solid #e8ca8077;border-radius:20px;background:linear-gradient(135deg,#08265be8,#06163fd9);box-shadow:inset 0 0 24px #f6d8890b,0 8px 25px #0003;font:16px/1.5 Arial,sans-serif;color:#fff4d8}
 #result strong{display:block;color:var(--gold);font:700 22px/1.3 Georgia,serif;margin-top:8px}
 .footer{font:12px Arial,sans-serif;color:#c5d4c3;margin-top:24px;letter-spacing:.4px}
 .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
@@ -72,23 +72,12 @@ function drawSnowflake(x,y,size,alpha=1){
 }
 function drawSnowMaiden(){
  ctx.save();ctx.translate(center,center);
- ctx.shadowColor="#061a35";ctx.shadowBlur=14;
- ctx.beginPath();ctx.arc(0,0,91,0,tau);ctx.fillStyle="#073e69";ctx.fill();
- ctx.lineWidth=8;ctx.strokeStyle="#fff0c4";ctx.stroke();
- ctx.shadowBlur=0;
- // Плечи и меховая опушка
- ctx.beginPath();ctx.moveTo(-57,53);ctx.quadraticCurveTo(-48,15,0,17);ctx.quadraticCurveTo(48,15,57,53);ctx.quadraticCurveTo(0,86,-57,53);ctx.fillStyle="#1687bd";ctx.fill();
- ctx.beginPath();ctx.moveTo(-57,48);ctx.quadraticCurveTo(0,19,57,48);ctx.lineWidth=12;ctx.strokeStyle="#fff8e9";ctx.stroke();
- // Волосы
- ctx.beginPath();ctx.arc(0,-13,39,0,tau);ctx.fillStyle="#f2c65f";ctx.fill();
- ctx.beginPath();ctx.ellipse(0,-17,27,32,0,0,tau);ctx.fillStyle="#ffe0bd";ctx.fill();
- ctx.beginPath();ctx.arc(0,-29,30,Math.PI,0);ctx.lineTo(29,-3);ctx.quadraticCurveTo(18,-17,0,-13);ctx.quadraticCurveTo(-19,-14,-29,-1);ctx.closePath();ctx.fillStyle="#d99a32";ctx.fill();
- // Корона-кокошник
- ctx.beginPath();ctx.moveTo(-29,-40);ctx.lineTo(-23,-62);ctx.lineTo(-10,-51);ctx.lineTo(0,-70);ctx.lineTo(11,-51);ctx.lineTo(24,-62);ctx.lineTo(30,-39);ctx.closePath();ctx.fillStyle="#4fc6ee";ctx.fill();ctx.lineWidth=4;ctx.strokeStyle="#fff2c7";ctx.stroke();
- for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(i*14,-50,3.5,0,tau);ctx.fillStyle="#fff4c9";ctx.fill()}
- // Лицо
- ctx.fillStyle="#563c35";ctx.beginPath();ctx.arc(-10,-17,2.5,0,tau);ctx.arc(10,-17,2.5,0,tau);ctx.fill();
- ctx.beginPath();ctx.arc(0,-7,7,0.15,Math.PI-.15);ctx.strokeStyle="#c56c70";ctx.lineWidth=2.5;ctx.stroke();
+ const gold=ctx.createRadialGradient(-18,-22,4,0,0,88);
+ gold.addColorStop(0,"#fff8c9");gold.addColorStop(.48,"#f7c64f");gold.addColorStop(1,"#a85a12");
+ ctx.beginPath();ctx.arc(0,0,88,0,tau);ctx.fillStyle=gold;ctx.fill();
+ ctx.lineWidth=10;ctx.strokeStyle="#fff0a2";ctx.shadowColor="#ffd65a";ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.arc(0,0,68,0,tau);ctx.lineWidth=3;ctx.strokeStyle="#b76a16";ctx.stroke();
+ ctx.fillStyle="#fff4c8";ctx.font="bold 74px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowColor="#9b4a0b";ctx.shadowBlur=5;ctx.fillText("★",0,2);
  ctx.restore();
 }
 function draw(){
@@ -100,14 +89,14 @@ function draw(){
  // Огни по ободу
  for(let k=0;k<40;k++){const a=k*tau/40-Math.PI/2,x=center+Math.cos(a)*420,y=center+Math.sin(a)*420;ctx.beginPath();ctx.arc(x,y,7,0,tau);ctx.fillStyle=k%2?"#fff4c4":"#8ce9ff";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0}
  let offset=0;
- const palette=["#c83f66","#087da0","#b77a20","#326da5","#744b9d"];
+ const palette=["#c91620","#ed3022","#b80e18","#e3291d","#c5111b"];
  prizes.forEach((p,i)=>{
   const a=sectors[i],start=rotation+offset-Math.PI/2,end=start+a;
   ctx.save();
   const grad=ctx.createRadialGradient(center-70,center-80,25,center,center,radius);
-  grad.addColorStop(0,palette[i]);grad.addColorStop(.72,palette[i]);grad.addColorStop(1,"#092a4a");
+  grad.addColorStop(0,"#ff5140");grad.addColorStop(.48,palette[i]);grad.addColorStop(.86,"#a50812");grad.addColorStop(1,"#65070d");
   ctx.beginPath();ctx.moveTo(center,center);ctx.arc(center,center,radius-13,start,end);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
-  ctx.lineWidth=8;ctx.strokeStyle="#fff0bd";ctx.stroke();
+  ctx.lineWidth=10;ctx.strokeStyle="#ffd978";ctx.shadowColor="#ffdc72";ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
   for(let k=1;k<=5;k++){const ang=start+a*k/6;drawSnowflake(center+Math.cos(ang)*(radius-42),center+Math.sin(ang)*(radius-42),13,.9)}
   // Небольшие снежинки в каждом секторе
   const mid=start+a/2;drawSnowflake(center+Math.cos(mid)*(radius-125),center+Math.sin(mid)*(radius-125),18,.65);
@@ -115,12 +104,14 @@ function draw(){
   ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fffdf5";
   ctx.shadowColor="#06172b";ctx.shadowBlur=9;ctx.shadowOffsetY=2;
   const textRadius=278;
-  ctx.font="bold 29px Arial";ctx.fillText(p.label,textRadius,-29,235);
+  ctx.font="bold 31px Arial";ctx.fillStyle="#fff4d8";ctx.fillText(p.label,textRadius,-48,235);
+  ctx.font="bold 19px Arial";
+  ctx.font="bold 38px Arial";ctx.fillText("🎁",textRadius,-2,70);
   ctx.font="bold 19px Arial";
   const words=p.desc.split(/\s+/);const lines=[];let line="";
   words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>218&&line){lines.push(line);line=word}else{line=test}});
   if(line)lines.push(line);
-  lines.slice(0,4).forEach((part,j)=>ctx.fillText(part,textRadius,5+j*24,225));
+  lines.slice(0,4).forEach((part,j)=>ctx.fillText(part,textRadius,34+j*22,225));
   ctx.restore();offset+=a;
  });
  drawSnowMaiden();
