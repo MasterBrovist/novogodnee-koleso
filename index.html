@@ -65,39 +65,65 @@ if(callbackParams.has("vk_session")){vkSession=callbackParams.get("vk_session");
 if(callbackParams.has("vk_error")){document.getElementById("result").textContent="Не удалось войти через ВК. Попробуй ещё раз.";history.replaceState({},document.title,location.pathname);}
 if(vkSession)document.getElementById("spin").textContent="КРУТИТЬ КОЛЕСО ✨";
 const sectors=prizes.map(()=>tau/prizes.length);
+function drawSnowflake(x,y,size,alpha=1){
+ ctx.save();ctx.translate(x,y);ctx.strokeStyle="rgba(255,255,255,"+alpha+")";ctx.lineWidth=Math.max(2,size*.09);ctx.lineCap="round";
+ for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-size);ctx.moveTo(0,-size*.58);ctx.lineTo(-size*.2,-size*.78);ctx.moveTo(0,-size*.58);ctx.lineTo(size*.2,-size*.78);ctx.stroke()}
+ ctx.restore();
+}
+function drawSnowMaiden(){
+ ctx.save();ctx.translate(center,center);
+ ctx.shadowColor="#061a35";ctx.shadowBlur=14;
+ ctx.beginPath();ctx.arc(0,0,91,0,tau);ctx.fillStyle="#073e69";ctx.fill();
+ ctx.lineWidth=8;ctx.strokeStyle="#fff0c4";ctx.stroke();
+ ctx.shadowBlur=0;
+ // Плечи и меховая опушка
+ ctx.beginPath();ctx.moveTo(-57,53);ctx.quadraticCurveTo(-48,15,0,17);ctx.quadraticCurveTo(48,15,57,53);ctx.quadraticCurveTo(0,86,-57,53);ctx.fillStyle="#1687bd";ctx.fill();
+ ctx.beginPath();ctx.moveTo(-57,48);ctx.quadraticCurveTo(0,19,57,48);ctx.lineWidth=12;ctx.strokeStyle="#fff8e9";ctx.stroke();
+ // Волосы
+ ctx.beginPath();ctx.arc(0,-13,39,0,tau);ctx.fillStyle="#f2c65f";ctx.fill();
+ ctx.beginPath();ctx.ellipse(0,-17,27,32,0,0,tau);ctx.fillStyle="#ffe0bd";ctx.fill();
+ ctx.beginPath();ctx.arc(0,-29,30,Math.PI,0);ctx.lineTo(29,-3);ctx.quadraticCurveTo(18,-17,0,-13);ctx.quadraticCurveTo(-19,-14,-29,-1);ctx.closePath();ctx.fillStyle="#d99a32";ctx.fill();
+ // Корона-кокошник
+ ctx.beginPath();ctx.moveTo(-29,-40);ctx.lineTo(-23,-62);ctx.lineTo(-10,-51);ctx.lineTo(0,-70);ctx.lineTo(11,-51);ctx.lineTo(24,-62);ctx.lineTo(30,-39);ctx.closePath();ctx.fillStyle="#4fc6ee";ctx.fill();ctx.lineWidth=4;ctx.strokeStyle="#fff2c7";ctx.stroke();
+ for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(i*14,-50,3.5,0,tau);ctx.fillStyle="#fff4c9";ctx.fill()}
+ // Лицо
+ ctx.fillStyle="#563c35";ctx.beginPath();ctx.arc(-10,-17,2.5,0,tau);ctx.arc(10,-17,2.5,0,tau);ctx.fill();
+ ctx.beginPath();ctx.arc(0,-7,7,0.15,Math.PI-.15);ctx.strokeStyle="#c56c70";ctx.lineWidth=2.5;ctx.stroke();
+ ctx.restore();
+}
 function draw(){
  ctx.clearRect(0,0,900,900);
- const bg=ctx.createRadialGradient(center,center,70,center,center,radius);
- bg.addColorStop(0,"#fff0c4");bg.addColorStop(.18,"#d6a64f");bg.addColorStop(.2,"#f8e6b5");bg.addColorStop(1,"#8a5a25");
- ctx.beginPath();ctx.arc(center,center,radius+2,0,tau);ctx.fillStyle=bg;ctx.fill();
+ const rim=ctx.createRadialGradient(center,center,365,center,center,438);
+ rim.addColorStop(0,"#fff8d8");rim.addColorStop(.28,"#f4cf77");rim.addColorStop(.58,"#b9792e");rim.addColorStop(.8,"#fff0bd");rim.addColorStop(1,"#75431e");
+ ctx.beginPath();ctx.arc(center,center,438,0,tau);ctx.fillStyle=rim;ctx.fill();
+ ctx.beginPath();ctx.arc(center,center,426,0,tau);ctx.strokeStyle="#fff4cc";ctx.lineWidth=5;ctx.stroke();
+ // Огни по ободу
+ for(let k=0;k<40;k++){const a=k*tau/40-Math.PI/2,x=center+Math.cos(a)*420,y=center+Math.sin(a)*420;ctx.beginPath();ctx.arc(x,y,7,0,tau);ctx.fillStyle=k%2?"#fff4c4":"#8ce9ff";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0}
  let offset=0;
+ const palette=["#c83f66","#087da0","#b77a20","#326da5","#744b9d"];
  prizes.forEach((p,i)=>{
   const a=sectors[i],start=rotation+offset-Math.PI/2,end=start+a;
   ctx.save();
-  const grad=ctx.createRadialGradient(center,center,65,center,center,radius);
-  grad.addColorStop(0,"#ffffff18");grad.addColorStop(1,"#00000022");
-  ctx.beginPath();ctx.moveTo(center,center);ctx.arc(center,center,radius-13,start,end);ctx.closePath();
-  ctx.fillStyle=p.color;ctx.fill();ctx.fillStyle=grad;ctx.fill();
-  ctx.lineWidth=7;ctx.strokeStyle="#f8dfa0";ctx.stroke();
-  for(let k=1;k<=5;k++){const ang=start+a*k/6;ctx.beginPath();ctx.arc(center+Math.cos(ang)*(radius-28),center+Math.sin(ang)*(radius-28),4,0,tau);ctx.fillStyle="#ffe9ad";ctx.fill()}
-  ctx.translate(center,center);ctx.rotate(start+a/2);
-  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff9e9";
-  ctx.shadowColor="#000b";ctx.shadowBlur=7;ctx.shadowOffsetY=2;
+  const grad=ctx.createRadialGradient(center-70,center-80,25,center,center,radius);
+  grad.addColorStop(0,palette[i]);grad.addColorStop(.72,palette[i]);grad.addColorStop(1,"#092a4a");
+  ctx.beginPath();ctx.moveTo(center,center);ctx.arc(center,center,radius-13,start,end);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.lineWidth=8;ctx.strokeStyle="#fff0bd";ctx.stroke();
+  for(let k=1;k<=5;k++){const ang=start+a*k/6;drawSnowflake(center+Math.cos(ang)*(radius-42),center+Math.sin(ang)*(radius-42),13,.9)}
+  // Небольшие снежинки в каждом секторе
+  const mid=start+a/2;drawSnowflake(center+Math.cos(mid)*(radius-125),center+Math.sin(mid)*(radius-125),18,.65);
+  ctx.translate(center,center);ctx.rotate(mid);
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fffdf5";
+  ctx.shadowColor="#06172b";ctx.shadowBlur=9;ctx.shadowOffsetY=2;
   const textRadius=278;
-  ctx.font="bold 27px Arial";
-  ctx.fillText(p.label,textRadius,-29,235);
+  ctx.font="bold 29px Arial";ctx.fillText(p.label,textRadius,-29,235);
   ctx.font="bold 19px Arial";
   const words=p.desc.split(/\s+/);const lines=[];let line="";
   words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>218&&line){lines.push(line);line=word}else{line=test}});
   if(line)lines.push(line);
-  lines.slice(0,4).forEach((part,j)=>ctx.fillText(part,textRadius,2+j*24,225));
+  lines.slice(0,4).forEach((part,j)=>ctx.fillText(part,textRadius,5+j*24,225));
   ctx.restore();offset+=a;
  });
- ctx.beginPath();ctx.arc(center,center,88,0,tau);ctx.fillStyle="#75491e";ctx.fill();
- ctx.lineWidth=8;ctx.strokeStyle="#ffe7a4";ctx.stroke();
- ctx.beginPath();ctx.arc(center,center,73,0,tau);ctx.fillStyle="#f9e9bd";ctx.fill();
- ctx.lineWidth=3;ctx.strokeStyle="#c18b3b";ctx.stroke();
- ctx.fillStyle="#28503a";ctx.font="bold 46px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("❄",center,center+1);
+ drawSnowMaiden();
 }
 function randomInt(max){
  const data=new Uint32Array(1);crypto.getRandomValues(data);
