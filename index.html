@@ -32,6 +32,40 @@ button:disabled{opacity:.65;cursor:not-allowed}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 @media(max-width:480px){body{padding:15px 10px 28px}main{padding:21px 12px 20px;border-radius:22px}.wheel-shell{width:min(84vw,420px);margin:23px auto 25px}button{padding:15px 23px;font-size:15px}#result strong{font-size:19px}}
+
+/* Reference-inspired winter showcase layout; wheel logic and five prizes stay intact */
+body{padding:0 12px 42px;background:radial-gradient(ellipse at 50% 24%,#176ac0 0,#082d70 48%,#031333 100%)}
+main{width:min(100%,1120px);min-height:100vh;margin:0 auto;padding:24px 24px 34px;border:0;border-left:3px solid #e8bd57;border-right:3px solid #e8bd57;border-radius:0;background:linear-gradient(180deg,rgba(5,35,91,.58),rgba(4,22,58,.88));box-shadow:0 0 70px #0008,inset 0 0 70px #8dcaff18}
+.ornament{font-size:26px;letter-spacing:14px}
+h1{font-size:clamp(42px,8vw,82px);margin:8px 0 12px;color:#fff0a8;text-shadow:0 3px 0 #9e3211,0 6px 0 #69200d,0 0 24px #ffcf52}
+.subtitle{display:inline-block;padding:12px 30px;margin:0 auto 10px;border:3px solid #ffdf86;border-radius:18px 18px 34px 34px;background:linear-gradient(180deg,#ef3324,#a90810);box-shadow:0 8px 20px #0008;font:italic 700 clamp(16px,2.4vw,25px)/1.25 Georgia,serif;color:#fff6e2}
+.wheel-stage{width:min(100%,1040px);margin:20px auto 24px;min-height:580px;display:flex;align-items:center;justify-content:center}
+.wheel-stage .wheel-shell{width:min(58vw,590px);max-width:590px;flex:0 0 auto;margin:0 auto;z-index:3}
+.maiden{width:clamp(180px,27vw,310px);top:7%;z-index:2;filter:drop-shadow(0 12px 16px #00102c)}
+.maiden-left{left:0;transform:rotate(-5deg)}
+.maiden-right{right:0;transform:scaleX(-1) rotate(-5deg)}
+.wheel-shell:before{inset:-15px;box-shadow:0 0 0 5px #8d2b0d,0 0 0 10px #f7d77f,0 0 32px #ffdc79a8,0 12px 28px #000a}
+.pointer{border-top-color:#ee2518;filter:drop-shadow(0 0 5px #ffdc79) drop-shadow(0 5px 3px #000)}
+#spin{min-width:min(82vw,470px);padding:20px 48px;font-size:clamp(19px,3vw,27px);border:5px solid #ffe6a0;background:linear-gradient(180deg,#ff5140 0%,#e41412 55%,#a60008 100%);box-shadow:0 8px 0 #77110b,0 0 0 5px #b77726,0 14px 32px #0009,inset 0 3px 5px #fff9}
+#result{border:2px solid #e8c66f;background:linear-gradient(135deg,#092f70ed,#06153feF);font-size:17px}
+.footer{color:#fff0c4;font-size:14px}
+@media(max-width:700px){
+ body{padding:0 6px 28px}
+ main{padding:18px 8px 24px}
+ .wheel-stage{min-height:0;margin:18px auto 20px;padding-top:100px}
+ .wheel-stage .wheel-shell{width:min(82vw,460px)}
+ .maiden{width:clamp(105px,29vw,170px);top:0}
+ .maiden-left{left:-3%}
+ .maiden-right{right:-3%}
+ .subtitle{padding:10px 16px;margin-bottom:8px}
+ #spin{min-width:min(86vw,420px);padding:17px 24px}
+}
+@media(max-width:390px){
+ .wheel-stage{padding-top:82px}
+ .maiden{width:clamp(92px,27vw,120px)}
+ .wheel-stage .wheel-shell{width:82vw}
+}
+
 </style>
 </head>
 <body>
