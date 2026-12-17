@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101b18">
+<script src="https://unpkg.com/@vkontakte/vk-bridge@2.5.1/dist/browser.min.js"></script>
+<script>if(window.vkBridge){window.vkBridge.send("VKWebAppInit").catch(()=>{});}</script>
 <title>Новогодний розыгрыш призов</title>
 <style>
 :root{color-scheme:dark;--gold:#f8df9b;--cream:#fff8e9}
@@ -112,6 +114,7 @@ const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
 const center=450,radius=420,tau=Math.PI*2;
 let rotation=0,spinning=false;
 const API_BASE="https://vaimunxoumxbvdnisffq.supabase.co/functions/v1/vk-auth";
+const SUPABASE_PUBLIC_KEY="sb_publishable_QGzFZVHJxSMHFk1Raq3wxw_ahkYGbPo";
 let vkSession="";
 const launchParams=location.search.slice(1);
 const sectors=prizes.map(()=>tau/prizes.length);
@@ -194,7 +197,7 @@ async function initVkSession(){
  }
  try{
   const response=await fetch(API_BASE+"?action=init",{
-   method:"POST",headers:{"Content-Type":"application/json"},
+   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLIC_KEY},
    body:JSON.stringify({launchParams})
   });
   const data=await response.json();
@@ -218,7 +221,7 @@ button.addEventListener("click",async()=>{
  let draw;
  try{
   const response=await fetch(API_BASE+"?action=spin",{
-   method:"POST",headers:{"Authorization":"Bearer "+vkSession}
+   method:"POST",headers:{"Authorization":"Bearer "+vkSession,"apikey":SUPABASE_PUBLIC_KEY}
   });
   draw=await response.json();
   if(!response.ok)throw new Error(draw.error||"Ошибка розыгрыша");
