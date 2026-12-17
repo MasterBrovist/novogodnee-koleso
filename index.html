@@ -8,19 +8,19 @@
 <style>
 :root{color-scheme:dark;--gold:#f8df9b;--cream:#fff8e9}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;overflow-x:hidden;font-family:Georgia,"Times New Roman",serif;color:#fff8e9;text-align:center;background:radial-gradient(ellipse at 50% 0%,#1553a4 0,#08275d 48%,#031333 100%);padding:30px 16px 48px}
+body{margin:0;min-height:100vh;overflow-x:hidden;font-family:Georgia,"Times New Roman",serif;color:#fff8e9;text-align:center;background:radial-gradient(ellipse at 50% 12%,#1457a5 0,#08275d 48%,#031333 100%);padding:18px 12px 42px}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#f6d889 1px,transparent 1.6px);background-size:43px 43px,71px 71px;background-position:0 0,22px 31px}
-main{width:min(100%,690px);margin:auto;position:relative;padding:26px 22px 24px;border:3px solid #f8d77b;border-radius:30px;background:linear-gradient(145deg,#073b83ee,#061c4bed);box-shadow:0 24px 70px #0008,inset 0 0 45px #d4ae4b0d}
-h1{font-size:clamp(30px,7vw,50px);line-height:1.08;margin:13px 0;color:#ffe49a;text-shadow:0 3px 0 #a32617,0 0 24px #ffe078aa}
-.subtitle{font:15px/1.6 Arial,sans-serif;color:#e8ead9;margin:0 auto 20px;max-width:460px}
+main{width:min(100%,860px);margin:auto;position:relative;padding:22px 22px 26px;border:3px solid #f8d77b;border-radius:30px;background:linear-gradient(145deg,#073b83d9,#061c4bd9);box-shadow:0 24px 70px #0008,inset 0 0 45px #d4ae4b18}
+h1{font-size:clamp(34px,7.5vw,64px);line-height:1.02;margin:12px 0;color:#ffe49a;text-shadow:0 3px 0 #a32617,0 5px 0 #7a1a12,0 0 28px #ffe078cc}
+.subtitle{font:700 16px/1.5 Arial,sans-serif;color:#fff0c8;margin:0 auto 20px;max-width:560px;text-shadow:0 2px 5px #00143c}
 .ornament{color:#f5d47e;letter-spacing:10px;font-size:22px;text-shadow:0 0 14px #f6d88988}
 .wheel-shell{width:min(88vw,490px);aspect-ratio:1;margin:24px auto 26px;position:relative;filter:drop-shadow(0 20px 24px #0009)}
-.wheel-stage{width:min(100%,660px);position:relative;margin:24px auto 26px;isolation:isolate}.wheel-stage .wheel-shell{margin:0 auto 0}.maiden{position:absolute;z-index:2;top:17%;width:132px;filter:drop-shadow(0 7px 8px #0009);pointer-events:none}.maiden-left{left:1%;transform:rotate(-7deg)}.maiden-right{right:1%;transform:scaleX(-1) rotate(-7deg)}.maiden-art{display:block;width:100%;height:auto;overflow:visible}@media(max-width:600px){.maiden{width:clamp(62px,17vw,88px);top:25%}.maiden-left{left:-1%}.maiden-right{right:-1%}}
+.wheel-stage{width:min(100%,760px);position:relative;margin:30px auto 30px;isolation:isolate}.wheel-stage .wheel-shell{margin:0 auto 0}.maiden{position:absolute;z-index:2;top:13%;width:clamp(112px,19vw,174px);filter:drop-shadow(0 9px 12px #000b);pointer-events:none}.maiden-left{left:1%;transform:rotate(-7deg)}.maiden-right{right:1%;transform:scaleX(-1) rotate(-7deg)}.maiden-art{display:block;width:100%;height:auto;overflow:visible}@media(max-width:600px){.maiden{width:clamp(66px,18vw,92px);top:25%}.maiden-left{left:-1%}.maiden-right{right:-1%}}
 .wheel-shell:before{content:"";position:absolute;inset:-13px;border-radius:50%;background:conic-gradient(from 0deg,#fff4b5,#c17a22,#fff0a0,#a34a16,#fff4b5);box-shadow:0 0 0 5px #7d260e,0 0 0 8px #f6d889aa,0 10px 24px #0009}
 .wheel-shell:after{content:"";position:absolute;inset:-5px;border:2px dotted #fff1c8;border-radius:50%;pointer-events:none}
 canvas#wheel{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%}
 .pointer{position:absolute;z-index:3;top:-21px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:23px solid transparent;border-right:23px solid transparent;border-top:54px solid #e9361d;filter:drop-shadow(0 4px 3px #000)}
-button{font:800 17px Arial,sans-serif;letter-spacing:1px;border:2px solid #fff0bc;border-radius:999px;padding:17px 34px;color:#fff4bd;background:linear-gradient(180deg,#ff6740 0%,#e52a12 48%,#a90e08 100%);border-color:#ffe9a4;text-shadow:0 2px 3px #8b1607;box-shadow:0 6px 0 #7b170c,0 12px 28px #0007,inset 0 2px 3px #fff9;cursor:pointer;transition:transform .15s,filter .15s}
+button{font:900 20px Arial,sans-serif;letter-spacing:1.5px;border:3px solid #fff0bc;border-radius:999px;padding:19px 48px;color:#fff4bd;background:linear-gradient(180deg,#ff6740 0%,#f02c13 48%,#a90e08 100%);border-color:#ffe9a4;text-shadow:0 2px 3px #8b1607;box-shadow:0 7px 0 #7b170c,0 14px 30px #0008,inset 0 2px 3px #fff9;cursor:pointer;transition:transform .15s,filter .15s}
 button:hover{filter:brightness(1.09);transform:translateY(-2px)}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #80551f}
 button:disabled{opacity:.65;cursor:not-allowed}
@@ -38,7 +38,7 @@ button:disabled{opacity:.65;cursor:not-allowed}
 <div class="snow" id="snow"></div><canvas id="confetti"></canvas>
 <main>
  <div class="ornament">✦ ❄ ✦ ❄ ✦</div>
- <h1>Новогоднее колесо призов</h1>
+ <h1>Новогоднее колесо</h1>
  <p class="subtitle">Поверни колесо и узнай, какой beauty-подарок приготовлен для тебя! ✨</p>
  <div class="wheel-stage"><div class="maiden maiden-left"><svg class="maiden-art" viewBox="0 0 180 300" role="img" aria-label="Снегурочка в голубом кокошнике">
 <defs>
