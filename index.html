@@ -172,11 +172,6 @@ function randomInt(max){
  let n=data[0];while(n>=limit){crypto.getRandomValues(data);n=data[0]}
  return n%max;
 }
-function choosePrize(){
- const roll=randomInt(10000);let sum=0;
- for(let i=0;i<prizes.length;i++){sum+=prizes[i].weight*100;if(roll<sum)return i}
- return prizes.length-1;
-}
 function targetRotation(index){
  let before=0;for(let i=0;i<index;i++)before+=sectors[i];
  const centerAngle=before+sectors[index]/2;
