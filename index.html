@@ -129,6 +129,7 @@ const callbackParams=new URLSearchParams(location.search);
 if(callbackParams.has("vk_session")){vkSession=callbackParams.get("vk_session");try{localStorage.setItem("vkPrizeSession",vkSession)}catch(e){}history.replaceState({},document.title,location.pathname);}
 if(callbackParams.has("vk_error")){document.getElementById("result").textContent="Не удалось войти через ВК. Попробуй ещё раз.";history.replaceState({},document.title,location.pathname);}
 if(vkSession)document.getElementById("spin").textContent="КРУТИТЬ КОЛЕСО ✨";
+else document.getElementById("spin").textContent="КРУТИТЬ В ДЕМО-РЕЖИМЕ ✨";
 const sectors=prizes.map(()=>tau/prizes.length);
 function drawSnowflake(x,y,size,alpha=1){
  ctx.save();ctx.translate(x,y);ctx.strokeStyle="rgba(255,255,255,"+alpha+")";ctx.lineWidth=Math.max(2,size*.09);ctx.lineCap="round";
@@ -205,23 +206,29 @@ function showUsedState(){
 }
 button.addEventListener("click",async()=>{
  if(spinning)return;
- if(!vkSession){location.href=API_BASE+"?action=start";return;}
+ const demoMode=!vkSession;
  spinning=true;button.disabled=true;
- result.textContent="Сервер честно выбирает твой приз… ✨";
- let draw;
- try{
-  const response=await fetch(API_BASE+"?action=spin",{method:"POST",headers:{"Authorization":"Bearer "+vkSession}});
-  draw=await response.json();
-  if(!response.ok)throw new Error(draw.error||"Ошибка розыгрыша");
- }catch(error){
-  spinning=false;button.disabled=false;
-  result.textContent="Не удалось связаться с сервером. Попробуй позже.";
-  return;
+ result.textContent=demoMode?"ДЕМО-РЕЖИМ: приз выбирается только для проверки вращения. ✨":"Сервер выбирает твой приз… ✨";
+ let winner;
+ if(demoMode){
+  winner=choosePrize();
+ }else{
+  let draw;
+  try{
+   const response=await fetch(API_BASE+"?action=spin",{method:"POST",headers:{"Authorization":"Bearer "+vkSession}});
+   draw=await response.json();
+   if(!response.ok)throw new Error(draw.error||"Ошибка розыгрыша");
+  }catch(error){
+   spinning=false;button.disabled=false;
+   result.textContent="Не удалось связаться с сервером. Попробуй позже.";
+   return;
+  }
+  if(draw.alreadyPlayed){spinning=false;showUsedState();return;}
+  winner=Number(draw.prizeIndex);
  }
- if(draw.alreadyPlayed){spinning=false;showUsedState();return;}
- const winner=Number(draw.prizeIndex),start=rotation;
+ const start=rotation;
  if(!Number.isInteger(winner)||winner<0||winner>=prizes.length){
-  spinning=false;button.disabled=false;result.textContent="Сервер вернул некорректный результат.";return;
+  spinning=false;button.disabled=false;result.textContent="Не удалось определить сектор.";return;
  }
  const target=targetRotation(winner),current=((start%tau)+tau)%tau;
  const delta=((target-current+tau)%tau)+tau*(6+randomInt(3));
@@ -230,8 +237,9 @@ button.addEventListener("click",async()=>{
   const t=Math.min((now-startTime)/duration,1),ease=1-Math.pow(1-t,5);
   rotation=start+delta*ease;draw();
   if(t<1){requestAnimationFrame(frame);return}
-  rotation=start+delta;draw();spinning=false;showUsedState();
-  result.innerHTML="🎉 Твой новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";
+  rotation=start+delta;draw();spinning=false;
+  if(demoMode){button.disabled=false;button.textContent="КРУТИТЬ ЕЩЁ (ДЕМО) ✨";result.innerHTML="🎁 ДЕМО-РЕЗУЛЬТАТ — это не настоящий выигрыш:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";}
+  else{showUsedState();result.innerHTML="🎉 Твой новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";}
   celebrate();
  }
  requestAnimationFrame(frame);
