@@ -25,15 +25,12 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #80551f}
 button:disabled{opacity:.65;cursor:not-allowed}
 #result{min-height:82px;margin:28px auto 0;padding:18px 20px;max-width:540px;border:1px solid #e8ca8077;border-radius:20px;background:linear-gradient(135deg,#06150fe8,#14372bd9);box-shadow:inset 0 0 24px #f6d8890b,0 8px 25px #0003;font:16px/1.5 Arial,sans-serif;color:#fff4d8}
 #result strong{display:block;color:var(--gold);font:700 22px/1.3 Georgia,serif;margin-top:8px}
-.odds{margin:24px auto 0;max-width:540px;text-align:left;background:#061711aa;border:1px solid #d9bd7a55;border-radius:18px;padding:17px 20px;font:13px/1.75 Arial,sans-serif;color:#eee7d5}
-.odds h2{text-align:center;font:18px Georgia,serif;color:var(--gold);margin:0 0 9px}
-.odds ul{margin:0;padding-left:21px}.odds li::marker{color:#f1ce7b}
 .footer{font:12px Arial,sans-serif;color:#c5d4c3;margin-top:24px;letter-spacing:.4px}
 .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
 .flake{position:absolute;top:-20px;color:#fff;opacity:.82;text-shadow:0 0 8px #fff;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
-@media(max-width:480px){body{padding:15px 10px 28px}main{padding:21px 12px 20px;border-radius:22px}.wheel-shell{width:min(84vw,420px);margin:23px auto 25px}.odds{font-size:12px;padding:14px 15px}button{padding:15px 23px;font-size:15px}#result strong{font-size:19px}}
+@media(max-width:480px){body{padding:15px 10px 28px}main{padding:21px 12px 20px;border-radius:22px}.wheel-shell{width:min(84vw,420px);margin:23px auto 25px}button{padding:15px 23px;font-size:15px}#result strong{font-size:19px}}
 </style>
 </head>
 <body>
@@ -45,16 +42,6 @@ button:disabled{opacity:.65;cursor:not-allowed}
  <div class="wheel-shell"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-label="Колесо с пятью призами"></canvas></div>
  <button id="spin">ВОЙТИ ЧЕРЕЗ ВК ✨</button>
  <div id="result" aria-live="polite">Пусть удача улыбнётся тебе!<br>Нажми на кнопку, чтобы начать розыгрыш.</div>
- <section class="odds">
-  <h2>Шансы выпадения призов</h2>
-  <ul>
-   <li>50% скидка на ламинирование бровей — <b>5%</b></li>
-   <li>30% скидка на ламинирование ресниц — <b>25%</b></li>
-   <li>30% скидка на полный комплекс (брови + ресницы) — <b>25%</b></li>
-   <li>30% скидка на коррекцию и окрашивание бровей — <b>25%</b></li>
-   <li>30% скидка на ламинирование ресниц в корейской технике — <b>20%</b></li>
-  </ul>
- </section>
  <p class="footer">Счастливого Нового года! ❤️</p>
 </main>
 <script>
@@ -77,7 +64,7 @@ const callbackParams=new URLSearchParams(location.search);
 if(callbackParams.has("vk_session")){vkSession=callbackParams.get("vk_session");try{localStorage.setItem("vkPrizeSession",vkSession)}catch(e){}history.replaceState({},document.title,location.pathname);}
 if(callbackParams.has("vk_error")){document.getElementById("result").textContent="Не удалось войти через ВК. Попробуй ещё раз.";history.replaceState({},document.title,location.pathname);}
 if(vkSession)document.getElementById("spin").textContent="КРУТИТЬ КОЛЕСО ✨";
-const sectors=prizes.map(p=>tau*p.weight/total);
+const sectors=prizes.map(()=>tau/prizes.length);
 function draw(){
  ctx.clearRect(0,0,900,900);
  const bg=ctx.createRadialGradient(center,center,70,center,center,radius);
@@ -94,14 +81,16 @@ function draw(){
   ctx.lineWidth=7;ctx.strokeStyle="#f8dfa0";ctx.stroke();
   for(let k=1;k<=5;k++){const ang=start+a*k/6;ctx.beginPath();ctx.arc(center+Math.cos(ang)*(radius-28),center+Math.sin(ang)*(radius-28),4,0,tau);ctx.fillStyle="#ffe9ad";ctx.fill()}
   ctx.translate(center,center);ctx.rotate(start+a/2);
-  ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillStyle="#fff9e9";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff9e9";
   ctx.shadowColor="#000b";ctx.shadowBlur=7;ctx.shadowOffsetY=2;
-  const maxWidth=radius-125;
-  ctx.font="bold "+(a<.5?25:29)+"px Arial";
-  ctx.fillText(p.label,maxWidth,-18,maxWidth);
-  ctx.font="19px Arial";
-  const words=p.desc.length>34 ? p.desc.match(/.{1,25}(?:\s|$)/g)||[p.desc] : [p.desc];
-  words.slice(0,2).forEach((line,j)=>ctx.fillText(line.trim(),maxWidth,17+j*24,maxWidth));
+  const textRadius=278;
+  ctx.font="bold 27px Arial";
+  ctx.fillText(p.label,textRadius,-29,235);
+  ctx.font="bold 19px Arial";
+  const words=p.desc.split(/\s+/);const lines=[];let line="";
+  words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>218&&line){lines.push(line);line=word}else{line=test}});
+  if(line)lines.push(line);
+  lines.slice(0,4).forEach((part,j)=>ctx.fillText(part,textRadius,2+j*24,225));
   ctx.restore();offset+=a;
  });
  ctx.beginPath();ctx.arc(center,center,88,0,tau);ctx.fillStyle="#75491e";ctx.fill();
