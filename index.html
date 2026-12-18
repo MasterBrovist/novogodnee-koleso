@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b18">
+<meta name="theme-color" content="#74121d">
 <script src="https://unpkg.com/@vkontakte/vk-bridge@2.5.1/dist/browser.min.js"></script>
 <script>if(window.vkBridge){window.vkBridge.send("VKWebAppInit").catch(()=>{});}</script>
-<title>Новогодний розыгрыш призов</title>
+<title>Новогоднее колесо — праздничный розыгрыш</title>
 <style>
 :root{color-scheme:dark;--gold:#f8df9b;--cream:#fff8e9}
 *{box-sizing:border-box}
@@ -87,19 +87,51 @@ h1{font-size:clamp(42px,8vw,82px);margin:8px 0 12px;color:#fff0a8;text-shadow:0 
 
 /* Ensure all previous character illustrations are completely hidden */
 .maiden,.maiden-art,[aria-label*="Снегурочка"]{display:none!important;visibility:hidden!important}
+
+/* Новогоднее красно-золотое оформление основного VK Mini App */
+body{padding:0 12px 42px;background:radial-gradient(ellipse at 50% 20%,#b52b32 0,#74121d 48%,#310812 100%);color:#fff8df}
+body:before{background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#ffe8a6 1.4px,transparent 2px);background-size:55px 55px,91px 91px;background-position:0 0,25px 35px;opacity:.5}
+main{width:min(100%,980px);min-height:100vh;margin:0 auto;padding:20px 10px 38px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ornament,.garland{font-size:clamp(19px,4vw,32px);letter-spacing:5px;color:#ffe28c;text-shadow:0 0 10px #ffcc43;margin:10px 0}
+h1{font-size:clamp(27px,6vw,48px);letter-spacing:1px;color:#ffe9a8;text-shadow:0 2px 3px #4d070d,0 0 22px #ffcf61;margin:8px 0}
+.subtitle{display:inline-block;padding:12px 22px;margin:0 auto 10px;border:2px solid #ffdf86;border-radius:18px 18px 34px 34px;background:linear-gradient(180deg,#ef3324,#a90810);box-shadow:0 8px 20px #0008;font:italic 700 clamp(15px,2.4vw,22px)/1.25 Georgia,serif;color:#fff6e2}
+.notice{max-width:700px;margin:17px auto 20px;padding:14px 18px;border:1px solid #f5d477;border-radius:16px;background:linear-gradient(135deg,#8f1b24dd,#571019ee);box-shadow:0 0 20px #ffc94d55;color:#fff5d8;font:15px/1.5 Arial,sans-serif}
+.notice strong{display:block;color:#ffe28b;font-size:17px;margin-bottom:5px}
+.notice .date{font-weight:bold;color:#fff}
+.scene{display:flex;align-items:center;justify-content:center;gap:clamp(2px,2vw,18px);max-width:900px;margin:22px auto 25px;position:relative}
+.tree{width:clamp(55px,14vw,135px);flex:none;filter:drop-shadow(0 5px 10px #200508aa);font-size:clamp(55px,13vw,120px);line-height:1}
+.tree small{display:block;font:10px Arial,sans-serif;color:#ffe6a1;letter-spacing:1px;margin-top:8px}
+.wheel-stage{width:auto;min-height:0;margin:0;padding:0}
+.wheel-shell{width:min(66vw,490px);aspect-ratio:1;margin:0 auto;position:relative;filter:drop-shadow(0 0 18px #ffdf79)}
+.wheel-shell:before{inset:-9px;border-radius:50%;background:linear-gradient(135deg,#fff1ad,#d69b31,#fff2b7,#9a5c13,#ffeb9e);box-shadow:0 0 0 3px #7c280f,0 0 0 7px #f4d57d,0 0 28px #ffdf79,0 0 65px #ffb52e88}
+.wheel-shell:after{inset:-3px;border:2px dotted #fff1c8}
+canvas#wheel{width:100%;height:100%;border-radius:50%;border:5px solid #fff0b0}
+.pointer{top:-5px;border-left:19px solid transparent;border-right:19px solid transparent;border-top:42px solid #fff0ae;filter:drop-shadow(0 2px 3px #4b1307)}
+.hub{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff8d8,#e8b94e 58%,#8d2618);border:5px solid #fff0b0;display:grid;place-items:center;color:#7a1b16;font:bold clamp(8px,1.3vw,13px) Arial,sans-serif;box-shadow:0 0 15px #fff3bd;pointer-events:none}
+#spin{margin:24px auto 0;padding:15px 28px;min-width:min(82vw,390px);border:2px solid #fff0b0;border-radius:40px;background:linear-gradient(#fff1bd,#e7b64f 48%,#a65a17);color:#64151a;font:bold 16px Arial,sans-serif;letter-spacing:1px;text-shadow:none;box-shadow:0 0 22px #ffdc7a99;cursor:pointer}
+#spin:hover{filter:brightness(1.08);transform:translateY(-2px)}
+#spin:disabled{opacity:.65}
+#result{max-width:520px;margin:20px auto;padding:20px;border:2px solid #f7d982;border-radius:18px;background:linear-gradient(145deg,#9f2027,#541018);box-shadow:0 0 24px #ffd45b66;color:#fff8df;font:16px/1.5 Arial,sans-serif}
+#result strong{display:block;color:#ffe7a0;margin-top:8px}
+.footer{font:12px Arial,sans-serif;color:#ffeac0;margin-top:16px;letter-spacing:1px}
+.snow{z-index:1}
+#confetti{z-index:5}
+@media(max-width:500px){body{padding:0 6px 28px}main{padding:18px 8px 24px}.scene{gap:0;margin:16px auto 20px}.tree{width:15vw}.wheel-shell{width:min(66vw,460px)}.notice{font-size:14px;margin:14px 8px}.notice strong{font-size:16px}#spin{min-width:min(86vw,420px);padding:15px 20px}.subtitle{padding:10px 14px}}
+
 </style>
 </head>
 <body>
 <div class="snow" id="snow"></div><canvas id="confetti"></canvas>
 <main>
- <div class="ornament">✦ ❄ ✦ ❄ ✦</div>
- <h1>Новогоднее колесо</h1>
- <p class="subtitle">Поверни колесо и узнай, какой beauty-подарок приготовлен для тебя! ✨</p>
- <div class="wheel-stage"><div class="snowflake-decor snowflake-left" aria-hidden="true">❄</div>
-<div class="snowflake-decor snowflake-right" aria-hidden="true">❄</div><div class="wheel-shell"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-label="Колесо с пятью призами"></canvas></div></div>
+ <div class="garland">✦ 🎄 ✧ 🎁 ✧ 🎄 ✦</div>
+ <h1>НОВОГОДНЕЕ КОЛЕСО</h1>
+ <p class="subtitle">Поверни колесо и узнай, какая праздничная скидка тебя ждёт! ✨</p>
+ <div class="garland">🔴 🟡 🟢 ✨ 🔴 🟡 🟢</div>
+ <div class="notice"><strong>🎄 Праздничные скидки</strong>Скидки на услуги действуют с <span class="date">05.01.2027 по 16.01.2027</span>.<br>Не планируете воспользоваться скидкой сами? Подарите её своим любимым! 🎁</div>
+ <div class="scene"><div class="tree">🎄<small>СЧАСТЬЯ</small></div><div class="wheel-shell"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-label="Колесо с пятью призами"></canvas><div class="hub">УДАЧИ!</div></div><div class="tree">🎄<small>ЧУДЕС</small></div></div>
  <button id="spin">ВОЙТИ ЧЕРЕЗ ВК ✨</button>
  <div id="result" aria-live="polite">Пусть удача улыбнётся тебе!<br>Нажми на кнопку, чтобы начать розыгрыш.</div>
- <p class="footer">Счастливого Нового года! ❤️</p>
+ <div class="garland">❄ ✨ 🎄 ✨ ❄</div><p class="footer">ПУСТЬ НОВЫЙ ГОД ПРИНЕСЁТ ЧУДЕСА И КРАСОТУ! ❤️</p>
 </main>
 <script>
 const prizes=[
