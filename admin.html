@@ -60,7 +60,7 @@ async function loadDraws(){
 }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("loginBtn").disabled=true;$("loginStatus").textContent="Отправляем письмо…";
- const {error}=await client.auth.signInWithOtp({email:$("email").value.trim(),options:{emailRedirectTo:window.location.href}});
+ const {error}=await client.auth.signInWithOtp({email:$("email").value.trim(),options:{emailRedirectTo:"https://masterbrovist.github.io/novogodnee-koleso/admin.html"}});
  $("loginStatus").textContent=error?error.message:"Письмо отправлено. Откройте ссылку из письма на этом устройстве.";
  $("loginBtn").disabled=false;
 });
