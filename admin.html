@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Администратор — Новогоднее колесо</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#28090d;--panel:#4b1018;--gold:#ffd978;--text:#fff3dc;--muted:#e7c9a7}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px 48px;background:radial-gradient(circle at 50% 0,#81202a,var(--bg) 62%);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto}.card{background:#591720dd;border:1px solid var(--gold);border-radius:20px;padding:22px;box-shadow:0 12px 40px #0005}
+h1{color:var(--gold);margin:0 0 8px;font-size:clamp(25px,5vw,36px)}h2{font-size:20px;margin:0 0 16px}
+p{color:var(--muted)}input,button{font:inherit;border-radius:12px;padding:12px 14px}input{width:100%;border:1px solid #d6aa59;background:#300c12;color:white;margin:8px 0 12px}
+button{border:0;background:linear-gradient(#ffe69a,#d99427);color:#54131a;font-weight:800;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:220px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.stat{padding:12px 16px;border:1px solid #c99a4e;border-radius:14px;background:#3a0c12}.stat b{display:block;color:var(--gold);font-size:24px}
+.table-wrap{overflow:auto;border-radius:12px;border:1px solid #9c663a}table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;padding:12px;border-bottom:1px solid #87503a}th{color:var(--gold);background:#390d13}tr:last-child td{border-bottom:0}.muted{color:var(--muted);font-size:13px}.status{margin-top:12px;min-height:24px;color:var(--gold)}.hidden{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+</style></head>
+<body><main>
+<div class="top"><div><h1>🎄 Панель администратора</h1><div class="muted">Новогоднее колесо скидок · список участников и выигрышей</div></div><a href="./" style="color:#ffdc8c">К колесу ↗</a></div>
+<section id="login" class="card"><h2>Вход администратора</h2><p>Введите разрешённый адрес почты. Мы отправим одноразовую ссылку для входа — пароль вводить не нужно.</p>
+<form id="loginForm"><label for="email">Электронная почта</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"><button id="loginBtn" type="submit">Отправить ссылку для входа</button></form><div id="loginStatus" class="status" role="status"></div></section>
+<section id="dashboard" class="hidden">
+<div class="card"><div class="top"><div><h2 style="margin:0">Участники и выигрыши</h2><div class="muted">Данные только для просмотра. Повторный розыгрыш здесь невозможен.</div></div><button id="logoutBtn" type="button">Выйти</button></div>
+<div class="stats"><div class="stat"><span class="muted">Всего участников</span><b id="total">0</b></div></div>
+<div class="row"><input id="search" type="search" placeholder="Поиск по VK ID"><button id="refreshBtn" type="button">Обновить</button></div>
+<div id="loadStatus" class="status" role="status"></div>
+<div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>VK ID</th><th>Выигрыш</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">VK ID — технический идентификатор аккаунта. Имена и фамилии приложение не сохраняет.</p>
+</div></section>
+</main>
+<script>
+const SUPABASE_URL="https://vaimunxoumxbvdnisffq.supabase.co";
+const SUPABASE_PUBLIC_KEY="sb_publishable_QGzFZVHJxSMHFk1Raq3wxw_ahkYGbPo";
+const ADMIN_API=SUPABASE_URL+"/functions/v1/wheel-admin";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
+const prizes=[
+"50% скидка на ламинирование бровей",
+"30% скидка на ламинирование ресниц",
+"30% скидка на полный комплекс: брови и ресницы",
+"30% скидка на коррекцию и окрашивание бровей",
+"30% скидка на ламинирование ресниц в корейской технике"
+];
+const $=id=>document.getElementById(id);
+let allDraws=[];
+function showDashboard(on){$("login").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on)}
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const rows=allDraws.filter(x=>String(x.vk_user_id).toLowerCase().includes(q));
+ $("total").textContent=String(allDraws.length);
+ $("rows").innerHTML=rows.map(x=>"<tr><td>"+new Date(x.drawn_at).toLocaleString("ru-RU")+"</td><td>"+String(x.vk_user_id).replace(/[&<>"]/g,"")+"</td><td>"+(prizes[Number(x.prize_index)]||"Неизвестный приз")+"</td></tr>").join("");
+ if(!rows.length)$("rows").innerHTML='<tr><td colspan="3">Участников не найдено.</td></tr>';
+}
+async function loadDraws(){
+ $("loadStatus").textContent="Загружаем данные…";
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){showDashboard(false);return}
+ const res=await fetch(ADMIN_API,{headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:"Bearer "+session.access_token}});
+ const body=await res.json().catch(()=>({}));
+ if(!res.ok){$("loadStatus").textContent=body.error||"Не удалось загрузить данные.";return}
+ allDraws=body.draws||[];render();$("loadStatus").textContent="Список обновлён.";
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("loginBtn").disabled=true;$("loginStatus").textContent="Отправляем письмо…";
+ const {error}=await client.auth.signInWithOtp({email:$("email").value.trim(),options:{emailRedirectTo:window.location.href}});
+ $("loginStatus").textContent=error?error.message:"Письмо отправлено. Откройте ссылку из письма на этом устройстве.";
+ $("loginBtn").disabled=false;
+});
+$("search").addEventListener("input",render);
+$("refreshBtn").addEventListener("click",loadDraws);
+$("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();allDraws=[];showDashboard(false)});
+client.auth.onAuthStateChange((_event,session)=>{if(session){showDashboard(true);loadDraws()}else{showDashboard(false)}});
+client.auth.getSession().then(({data})=>{if(data.session){showDashboard(true);loadDraws()}});
+</script></body></html>
