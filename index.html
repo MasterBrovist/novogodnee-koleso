@@ -223,8 +223,9 @@ button.textContent="ПОДКЛЮЧАЕМ VK…";
 async function initVkSession(){
  const params=new URLSearchParams(launchParams);
  if(!params.has("sign")||!params.has("vk_app_id")||!params.has("vk_user_id")){
-  button.textContent="ОТКРОЙТЕ В VK";
-  result.textContent="Откройте колесо через мини-приложение ВКонтакте, чтобы участвовать.";
+  button.disabled=false;
+  button.textContent="ПЕРЕЙТИ В VK ✨";
+  result.textContent="Для участия открой колесо внутри ВКонтакте.";
   return;
  }
  try{
@@ -247,7 +248,11 @@ async function initVkSession(){
 initVkSession();
 
 button.addEventListener("click",async()=>{
- if(spinning||!vkSession)return;
+ if(spinning)return;
+ if(!vkSession){
+  window.location.href="https://vk.com/app54973414";
+  return;
+ }
  spinning=true;button.disabled=true;
  result.textContent="Сервер выбирает твой приз… ✨";
  let draw;
