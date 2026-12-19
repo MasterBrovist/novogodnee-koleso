@@ -213,10 +213,15 @@ function targetRotation(index){
  return ((-centerAngle%tau)+tau)%tau;
 }
 const button=document.getElementById("spin"),result=document.getElementById("result");
-function showUsedState(){
+function showUsedState(prizeIndex){
  button.disabled=true;
  button.textContent="ПОПЫТКА ИСПОЛЬЗОВАНА";
- result.textContent="Этот аккаунт ВК уже использовал свою попытку. Спасибо за участие! ❤️";
+ const winner=Number(prizeIndex);
+ if(Number.isInteger(winner)&&winner>=0&&winner<prizes.length){
+  result.innerHTML="🎉 Твой сохранённый новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong><span style="display:block;margin-top:8px">Попытка уже использована. Спасибо за участие! ❤️</span>";
+ }else{
+  result.textContent="Этот аккаунт ВК уже использовал свою попытку. Результат сохранён, но не удалось его загрузить.";
+ }
 }
 button.disabled=true;
 button.textContent="ПОДКЛЮЧАЕМ VK…";
@@ -267,7 +272,7 @@ button.addEventListener("click",async()=>{
   result.textContent="Не удалось связаться с сервером. Перезапусти мини-приложение и попробуй снова.";
   return;
  }
- if(draw.alreadyPlayed){spinning=false;showUsedState();return;}
+ if(draw.alreadyPlayed){spinning=false;showUsedState(draw.prizeIndex);return;}
  const winner=Number(draw.prizeIndex);
  const start=rotation;
  if(!Number.isInteger(winner)||winner<0||winner>=prizes.length){
@@ -281,7 +286,8 @@ button.addEventListener("click",async()=>{
   rotation=start+delta*ease;draw();
   if(t<1){requestAnimationFrame(frame);return}
   rotation=start+delta;draw();spinning=false;
-  showUsedState();
+  showUsedState(winner);
+  /* result already contains the saved prize */
   result.innerHTML="🎉 Твой новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";
   celebrate();
  }
