@@ -218,7 +218,7 @@ function showUsedState(prizeIndex){
  button.textContent="ПОПЫТКА ИСПОЛЬЗОВАНА";
  const winner=Number(prizeIndex);
  if(Number.isInteger(winner)&&winner>=0&&winner<prizes.length){
-  result.innerHTML="🎉 Твой сохранённый новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong><span style="display:block;margin-top:8px">Попытка уже использована. Спасибо за участие! ❤️</span>";
+  result.innerHTML=`🎉 Твой сохранённый новогодний приз:<strong>${prizes[winner].label} ${prizes[winner].desc}</strong><span style="display:block;margin-top:8px">Попытка уже использована. Спасибо за участие! ❤️</span>`;
  }else{
   result.textContent="Этот аккаунт ВК уже использовал свою попытку. Результат сохранён, но не удалось его загрузить.";
  }
@@ -241,6 +241,10 @@ async function initVkSession(){
   const data=await response.json();
   if(!response.ok||!data.session)throw new Error(data.error||"Не удалось подтвердить запуск VK");
   vkSession=data.session;
+  if(data.previousDraw){
+   showUsedState(data.previousDraw.prizeIndex);
+   return;
+  }
   button.disabled=false;
   button.textContent="КРУТИТЬ КОЛЕСО ✨";
   result.textContent="Ты в новогоднем колесе! У тебя одна попытка. ✨";
