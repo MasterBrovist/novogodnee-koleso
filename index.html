@@ -262,40 +262,77 @@ button.addEventListener("click",async()=>{
   window.location.href="https://vk.com/app54973414";
   return;
  }
- spinning=true;button.disabled=true;
- result.textContent="Сервер выбирает твой приз… ✨";
- let draw;
+ spinning=true;button.disabled=true;button.textContent="КОЛЕСО КРУТИТСЯ…";
+ result.textContent="Колесо вращается — сервер определяет твой приз… ✨";
+
+ // Вращаем колесо сразу, не дожидаясь ответа сервера.
+ let lastFrame=performance.now();
+ let waitFrameId=0;
+ function waitAnimation(now){
+  if(!spinning)return;
+  const dt=Math.min(now-lastFrame,50);
+  lastFrame=now;
+  rotation+=dt*0.0018;
+  draw();
+  waitFrameId=requestAnimationFrame(waitAnimation);
+ }
+ waitFrameId=requestAnimationFrame(waitAnimation);
+
+ const controller=new AbortController();
+ const timeoutId=setTimeout(()=>controller.abort(),20000);
+ let drawResult;
  try{
   const response=await fetch(API_BASE+"?action=spin",{
-   method:"POST",headers:{"Authorization":"Bearer "+vkSession,"apikey":SUPABASE_PUBLIC_KEY}
+   method:"POST",
+   headers:{"Authorization":"Bearer "+vkSession,"apikey":SUPABASE_PUBLIC_KEY},
+   signal:controller.signal
   });
-  draw=await response.json();
-  if(!response.ok)throw new Error(draw.error||"Ошибка розыгрыша");
+  drawResult=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(drawResult.error||"Ошибка розыгрыша");
  }catch(error){
-  spinning=false;button.disabled=false;
-  result.textContent="Не удалось связаться с сервером. Перезапусти мини-приложение и попробуй снова.";
+  cancelAnimationFrame(waitFrameId);
+  clearTimeout(timeoutId);
+  spinning=false;button.disabled=false;button.textContent="КРУТИТЬ КОЛЕСО ✨";
+  if(error.name==="AbortError"){
+   result.textContent="Сервер отвечает слишком долго. Твой запрос мог успеть сохраниться. Нажми «Крутить» ещё раз: сервер проверит сохранённый результат и не выдаст вторую попытку.";
+  }else{
+   result.textContent="Не удалось связаться с сервером. Попробуй ещё раз: если приз уже сохранён, сервер вернёт тот же результат.";
+  }
   return;
  }
- if(draw.alreadyPlayed){spinning=false;showUsedState(draw.prizeIndex);return;}
- const winner=Number(draw.prizeIndex);
- const start=rotation;
+ clearTimeout(timeoutId);
+ cancelAnimationFrame(waitFrameId);
+
+ const winner=Number(drawResult.prizeIndex);
  if(!Number.isInteger(winner)||winner<0||winner>=prizes.length){
-  spinning=false;button.disabled=false;result.textContent="Не удалось определить сектор.";return;
+  spinning=false;button.disabled=false;button.textContent="КРУТИТЬ КОЛЕСО ✨";
+  result.textContent="Сервер ответил, но не удалось прочитать номер приза. Попробуй ещё раз — сохранённый результат не изменится.";
+  return;
  }
- const target=targetRotation(winner),current=((start%tau)+tau)%tau;
- const delta=((target-current+tau)%tau)+tau*(6+randomInt(3));
- const duration=5600,startTime=performance.now();
- function frame(now){
-  const t=Math.min((now-startTime)/duration,1),ease=1-Math.pow(1-t,5);
-  rotation=start+delta*ease;draw();
-  if(t<1){requestAnimationFrame(frame);return}
-  rotation=start+delta;draw();spinning=false;
+ if(drawResult.alreadyPlayed){
+  spinning=false;
+  rotation=targetRotation(winner);
+  draw();
   showUsedState(winner);
-  /* result already contains the saved prize */
+  return;
+ }
+
+ // Плавно останавливаем колесо на секторе, который выбрал сервер.
+ const from=rotation;
+ const target=targetRotation(winner);
+ const current=((from%tau)+tau)%tau;
+ const delta=((target-current+tau)%tau)+tau*(5+randomInt(3));
+ const duration=4200,startTime=performance.now();
+ function finishFrame(now){
+  const t=Math.min((now-startTime)/duration,1),ease=1-Math.pow(1-t,5);
+  rotation=from+delta*ease;draw();
+  if(t<1){requestAnimationFrame(finishFrame);return}
+  rotation=from+delta;draw();spinning=false;
+  showUsedState(winner);
   result.innerHTML="🎉 Твой новогодний приз:<strong>"+prizes[winner].label+" "+prizes[winner].desc+"</strong>";
   celebrate();
  }
- requestAnimationFrame(frame);
+ requestAnimationFrame(finishFrame);
 });
 function celebrate(){
  const c=document.getElementById("confetti"),g=c.getContext("2d");
